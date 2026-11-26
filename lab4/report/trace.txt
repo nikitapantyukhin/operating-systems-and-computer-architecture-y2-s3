@@ -1,0 +1,125 @@
+1462813 execve("./parent", ["./parent"], 0x7ffcb23de008 /* 43 vars */) = 0
+1462813 brk(NULL)                       = 0x555d58e6b000
+1462813 mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7dc5a3303000
+1462813 access("/etc/ld.so.preload", R_OK) = -1 ENOENT (No such file or directory)
+1462813 openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+1462813 fstat(3, {st_mode=S_IFREG|0644, st_size=24820, ...}) = 0
+1462813 mmap(NULL, 24820, PROT_READ, MAP_PRIVATE, 3, 0) = 0x7dc5a32fc000
+1462813 close(3)                        = 0
+1462813 openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+1462813 read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\220\243\2\0\0\0\0\0"..., 832) = 832
+1462813 pread64(3, "\6\0\0\0\4\0\0\0@\0\0\0\0\0\0\0@\0\0\0\0\0\0\0@\0\0\0\0\0\0\0"..., 784, 64) = 784
+1462813 fstat(3, {st_mode=S_IFREG|0755, st_size=2129424, ...}) = 0
+1462813 pread64(3, "\6\0\0\0\4\0\0\0@\0\0\0\0\0\0\0@\0\0\0\0\0\0\0@\0\0\0\0\0\0\0"..., 784, 64) = 784
+1462813 mmap(NULL, 2174352, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7dc5a3000000
+1462813 mmap(0x7dc5a3028000, 1609728, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x28000) = 0x7dc5a3028000
+1462813 mmap(0x7dc5a31b1000, 323584, PROT_READ, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x1b1000) = 0x7dc5a31b1000
+1462813 mmap(0x7dc5a3200000, 24576, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x1ff000) = 0x7dc5a3200000
+1462813 mmap(0x7dc5a3206000, 52624, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x7dc5a3206000
+1462813 close(3)                        = 0
+1462813 mmap(NULL, 12288, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7dc5a32f9000
+1462813 arch_prctl(ARCH_SET_FS, 0x7dc5a32f9740) = 0
+1462813 set_tid_address(0x7dc5a32f9a10) = 1462813
+1462813 set_robust_list(0x7dc5a32f9a20, 24) = 0
+1462813 rseq(0x7dc5a32fa060, 0x20, 0, 0x53053053) = 0
+1462813 mprotect(0x7dc5a3200000, 16384, PROT_READ) = 0
+1462813 mprotect(0x555d3c768000, 4096, PROT_READ) = 0
+1462813 mprotect(0x7dc5a3343000, 8192, PROT_READ) = 0
+1462813 prlimit64(0, RLIMIT_STACK, NULL, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0
+1462813 munmap(0x7dc5a32fc000, 24820)   = 0
+1462813 fstat(1, {st_mode=S_IFCHR|0620, st_rdev=makedev(0x88, 0x4), ...}) = 0
+1462813 getrandom("\x3c\x7c\xa2\x2b\x73\x08\x3a\x17", 8, GRND_NONBLOCK) = 8
+1462813 brk(NULL)                       = 0x555d58e6b000
+1462813 brk(0x555d58e8c000)             = 0x555d58e8c000
+1462813 write(1, "\320\222\321\213\321\205\320\276\320\264\320\275\320\276\320\271 \321\204\320\260\320\271\320\273: ", 27) = 27
+1462813 fstat(0, {st_mode=S_IFCHR|0620, st_rdev=makedev(0x88, 0x4), ...}) = 0
+1462813 read(0, "result.txt\n", 1024)   = 11
+1462813 openat(AT_FDCWD, "shared.dat", O_RDWR|O_CREAT|O_TRUNC, 0600) = 3
+1462813 ftruncate(3, 4176)              = 0
+1462813 mmap(NULL, 4176, PROT_READ|PROT_WRITE, MAP_SHARED, 3, 0) = 0x7dc5a3301000
+1462813 close(3)                        = 0
+1462813 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7dc5a32f9a10) = 1462970
+1462970 set_robust_list(0x7dc5a32f9a20, 24 <unfinished ...>
+1462813 write(1, "\320\222\320\262\320\276\320\264\320\270\321\202\320\265 \321\206\320\270\321\204\321\200\321\213 \320\277\320\276\321\201"..., 83 <unfinished ...>
+1462970 <... set_robust_list resumed>)  = 0
+1462813 <... write resumed>)            = 83
+1462813 read(0,  <unfinished ...>
+1462970 execve("./child", ["child", "result.txt"], 0x7ffd72f78d58 /* 43 vars */) = 0
+1462970 brk(NULL)                       = 0x609606421000
+1462970 mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7a75fc763000
+1462970 access("/etc/ld.so.preload", R_OK) = -1 ENOENT (No such file or directory)
+1462970 openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+1462970 fstat(3, {st_mode=S_IFREG|0644, st_size=24820, ...}) = 0
+1462970 mmap(NULL, 24820, PROT_READ, MAP_PRIVATE, 3, 0) = 0x7a75fc75c000
+1462970 close(3)                        = 0
+1462970 openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+1462970 read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\220\243\2\0\0\0\0\0"..., 832) = 832
+1462970 pread64(3, "\6\0\0\0\4\0\0\0@\0\0\0\0\0\0\0@\0\0\0\0\0\0\0@\0\0\0\0\0\0\0"..., 784, 64) = 784
+1462970 fstat(3, {st_mode=S_IFREG|0755, st_size=2129424, ...}) = 0
+1462970 pread64(3, "\6\0\0\0\4\0\0\0@\0\0\0\0\0\0\0@\0\0\0\0\0\0\0@\0\0\0\0\0\0\0"..., 784, 64) = 784
+1462970 mmap(NULL, 2174352, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7a75fc400000
+1462970 mmap(0x7a75fc428000, 1609728, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x28000) = 0x7a75fc428000
+1462970 mmap(0x7a75fc5b1000, 323584, PROT_READ, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x1b1000) = 0x7a75fc5b1000
+1462970 mmap(0x7a75fc600000, 24576, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x1ff000) = 0x7a75fc600000
+1462970 mmap(0x7a75fc606000, 52624, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x7a75fc606000
+1462970 close(3)                        = 0
+1462970 mmap(NULL, 12288, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7a75fc759000
+1462970 arch_prctl(ARCH_SET_FS, 0x7a75fc759740) = 0
+1462970 set_tid_address(0x7a75fc759a10) = 1462970
+1462970 set_robust_list(0x7a75fc759a20, 24) = 0
+1462970 rseq(0x7a75fc75a060, 0x20, 0, 0x53053053) = 0
+1462970 mprotect(0x7a75fc600000, 16384, PROT_READ) = 0
+1462970 mprotect(0x6095f9314000, 4096, PROT_READ) = 0
+1462970 mprotect(0x7a75fc7a3000, 8192, PROT_READ) = 0
+1462970 prlimit64(0, RLIMIT_STACK, NULL, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0
+1462970 munmap(0x7a75fc75c000, 24820)   = 0
+1462970 openat(AT_FDCWD, "shared.dat", O_RDWR) = 3
+1462970 mmap(NULL, 4176, PROT_READ|PROT_WRITE, MAP_SHARED, 3, 0) = 0x7a75fc761000
+1462970 close(3)                        = 0
+1462970 getrandom("\x93\x70\xbd\x7e\x8b\x4f\xbb\x2d", 8, GRND_NONBLOCK) = 8
+1462970 brk(NULL)                       = 0x609606421000
+1462970 brk(0x609606442000)             = 0x609606442000
+1462970 openat(AT_FDCWD, "result.txt", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3
+1462970 futex(0x7a75fc761020, FUTEX_WAIT_BITSET|FUTEX_CLOCK_REALTIME, 0, NULL, FUTEX_BITSET_MATCH_ANY <unfinished ...>
+1462813 <... read resumed>"10 20 30\n", 1024) = 9
+1462813 futex(0x7dc5a3301020, FUTEX_WAKE, 1) = 1
+1462970 <... futex resumed>)            = 0
+1462813 futex(0x7dc5a3301000, FUTEX_WAIT_BITSET|FUTEX_CLOCK_REALTIME, 0, NULL, FUTEX_BITSET_MATCH_ANY <unfinished ...>
+1462970 fstat(3, {st_mode=S_IFREG|0644, st_size=0, ...}) = 0
+1462970 futex(0x7a75fc761000, FUTEX_WAKE, 1 <unfinished ...>
+1462813 <... futex resumed>)            = 0
+1462970 <... futex resumed>)            = 1
+1462813 read(0,  <unfinished ...>
+1462970 futex(0x7a75fc761020, FUTEX_WAIT_BITSET|FUTEX_CLOCK_REALTIME, 0, NULL, FUTEX_BITSET_MATCH_ANY <unfinished ...>
+1462813 <... read resumed>"1 2 3 4 5\n", 1024) = 10
+1462813 futex(0x7dc5a3301020, FUTEX_WAKE, 1) = 1
+1462970 <... futex resumed>)            = 0
+1462813 futex(0x7dc5a3301000, FUTEX_WAIT_BITSET|FUTEX_CLOCK_REALTIME, 0, NULL, FUTEX_BITSET_MATCH_ANY <unfinished ...>
+1462970 futex(0x7a75fc761000, FUTEX_WAKE, 1 <unfinished ...>
+1462813 <... futex resumed>)            = -1 EAGAIN (Resource temporarily unavailable)
+1462970 <... futex resumed>)            = 0
+1462970 futex(0x7a75fc761020, FUTEX_WAIT_BITSET|FUTEX_CLOCK_REALTIME, 0, NULL, FUTEX_BITSET_MATCH_ANY <unfinished ...>
+1462813 read(0, "-5 10 15\n", 1024)     = 9
+1462813 futex(0x7dc5a3301020, FUTEX_WAKE, 1) = 1
+1462970 <... futex resumed>)            = 0
+1462813 futex(0x7dc5a3301000, FUTEX_WAIT_BITSET|FUTEX_CLOCK_REALTIME, 0, NULL, FUTEX_BITSET_MATCH_ANY <unfinished ...>
+1462970 futex(0x7a75fc761000, FUTEX_WAKE, 1 <unfinished ...>
+1462813 <... futex resumed>)            = -1 EAGAIN (Resource temporarily unavailable)
+1462970 <... futex resumed>)            = 0
+1462813 read(0,  <unfinished ...>
+1462970 futex(0x7a75fc761020, FUTEX_WAIT_BITSET|FUTEX_CLOCK_REALTIME, 0, NULL, FUTEX_BITSET_MATCH_ANY <unfinished ...>
+1462813 <... read resumed>"", 1024)     = 0
+1462813 futex(0x7dc5a3301020, FUTEX_WAKE, 1) = 1
+1462813 wait4(1462970,  <unfinished ...>
+1462970 <... futex resumed>)            = 0
+1462970 write(3, "60\n15\n20\n", 9)     = 9
+1462970 close(3)                        = 0
+1462970 munmap(0x7a75fc761000, 4176)    = 0
+1462970 exit_group(0)                   = ?
+1462970 +++ exited with 0 +++
+1462813 <... wait4 resumed>[{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 1462970
+1462813 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1462970, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+1462813 munmap(0x7dc5a3301000, 4176)    = 0
+1462813 unlink("shared.dat")            = 0
+1462813 exit_group(0)                   = ?
+1462813 +++ exited with 0 +++
