@@ -1,0 +1,371 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Tinos}
+\setsansfont{Arimo}
+\setmonofont{DejaVu Sans Mono}
+\usepackage[russian]{babel}
+\usepackage{geometry}
+\geometry{left=38mm,right=25mm,top=38mm,bottom=25mm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\setlength{\emergencystretch}{3em}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\studentName}{Пантюхин Никита Олегович}
+\newcommand{\studentGroup}{М8О-201БВ-25}
+\newcommand{\checkerName}{Миронов Евгений Сергеевич}
+
+\definecolor{codebg}{RGB}{247,247,247}
+\definecolor{codeframe}{RGB}{205,205,205}
+\definecolor{codecomment}{RGB}{70,110,70}
+\definecolor{codekeyword}{RGB}{30,70,150}
+\definecolor{headingone}{HTML}{1F3864}
+\definecolor{headingtwo}{HTML}{2E5FA3}
+\renewcommand{\lstlistingname}{Листинг}
+\DeclareCaptionLabelSeparator{reportdash}{~---~}
+\captionsetup[lstlisting]{labelsep=reportdash}
+\titleformat{\section}
+  {\color{headingone}\bfseries\fontsize{14}{17}\selectfont}
+  {\thesection.}{0.5em}{}
+\titleformat{\subsection}
+  {\color{headingtwo}\bfseries\fontsize{13}{16}\selectfont}
+  {\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{18pt}{9pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\lstdefinestyle{cstyle}{
+  language=C,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment},backgroundcolor=\color{codebg},
+  frame=single,rulecolor=\color{codeframe},breaklines=true,
+  breakatwhitespace=false,showstringspaces=false,tabsize=4,
+  columns=fullflexible,keepspaces=true,captionpos=b,
+  aboveskip=0.7em,belowskip=0.9em
+}
+\lstdefinestyle{terminal}{
+  basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},
+  frame=single,rulecolor=\color{codeframe},breaklines=true,
+  breakatwhitespace=false,showstringspaces=false,
+  columns=fullflexible,keepspaces=true,captionpos=b,
+  aboveskip=0.7em,belowskip=0.9em
+}
+
+% Скриншоты автоматически подставляются при наличии файла в screenshots/.
+% До добавления изображения на его месте отображается подписанное поле.
+\newcommand{\reportscreenshot}[2]{%
+  \begin{figure}[H]
+  \centering
+  \IfFileExists{screenshots/#1}{%
+    \includegraphics[width=0.94\linewidth,height=7.0cm,keepaspectratio]{screenshots/#1}%
+  }{%
+    \fbox{\begin{minipage}[c][4.3cm][c]{0.86\linewidth}
+      \centering\small\color{gray}
+      Место для скриншота\\[0.6em]
+      \texttt{screenshots/#1}
+    \end{minipage}}%
+  }
+  \caption*{Рисунок~--- #2}
+  \end{figure}
+}
+
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+{\fontsize{10}{12}\selectfont\bfseries
+МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ\\
+РОССИЙСКОЙ ФЕДЕРАЦИИ}\\[0.2cm]
+{\fontsize{10}{12}\selectfont
+Федеральное государственное автономное образовательное учреждение высшего образования\\
+\textbf{«Московский авиационный институт\\
+(национальный исследовательский университет)»}}
+
+\vspace{2.2cm}
+{\fontsize{16}{19}\selectfont\bfseries ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ}\\[0.15cm]
+{\fontsize{16}{19}\selectfont\bfseries № 4}
+
+\vspace{0.9cm}
+\textbf{Дисциплина:}\\[0.15cm]
+Операционные системы и архитектура компьютера
+
+\vspace{0.7cm}
+\textbf{Тема:}\\[0.15cm]
+Межпроцессный обмен данными с помощью отображения файлов в память
+
+\vspace{2.0cm}
+\begin{flushright}
+\textbf{Выполнил:}\\[0.15cm]
+студент группы \studentGroup\\[0.1cm]
+\studentName\\[0.6cm]
+\textbf{Проверил:}\\[0.15cm]
+Преподаватель\\[0.1cm]
+\checkerName
+\end{flushright}
+\vfill
+Москва, 2026 г.
+\end{center}
+\end{titlepage}
+
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+\section{Цель работы}
+Цель работы --- получить практические навыки обмена данными между процессами в Linux с помощью отображения файлов в память. Необходимо создать две отдельные программы на языке C, организовать общую область памяти через \texttt{mmap()} и согласовать работу процессов с помощью семафоров. В дочерней программе требуется вычислять сумму целых чисел каждой введённой строки и записывать результат в файл.
+
+\section{Краткое описание архитектуры решения}
+Программа написана на языке C и собирается с помощью CMake. Она состоит из двух исполняемых файлов: \texttt{parent} и \texttt{child}. Родитель получает имя выходного файла, создаёт дочерний процесс и передаёт ему строки целых чисел. Числа имеют тип \texttt{int}, а их количество в одной строке не ограничено фиксированным размером массива.
+
+Вместо канала \texttt{pipe}, который использовался в предыдущей лабораторной работе, применяется отображение файла \texttt{shared.dat} в виртуальную память обоих процессов. Для этого родитель создаёт файл, задаёт его размер с помощью \texttt{ftruncate()} и вызывает \texttt{mmap()} с флагом \texttt{MAP\_SHARED}. После \texttt{fork()} дочерний процесс запускает отдельную программу \texttt{child} через \texttt{execl()}. Поскольку \texttt{exec} заменяет адресное пространство процесса, новая программа самостоятельно открывает \texttt{shared.dat} и выполняет \texttt{mmap()}.
+
+Общие данные описаны структурой \texttt{Shared} из файла \texttt{shared.h}. Она содержит буфер на 4096 байт, длину текущей порции, признаки завершения ввода и ошибки, а также два семафора. Семафор \texttt{empty} разрешает родителю записывать новую порцию, а \texttt{ready} разрешает ребёнку читать подготовленные данные. Начальные значения равны 1 и 0 соответственно.
+
+Родитель передаёт текст порциями, а ребёнок последовательно разбирает символы, собирает числа и накапливает сумму. Если число оказалось разделено между порциями, его незавершённое значение сохраняется в локальных переменных ребёнка. При встрече перевода строки сумма записывается в указанный пользователем файл. После окончания ввода родитель дожидается завершения ребёнка через \texttt{waitpid()} и освобождает ресурсы.
+
+\clearpage
+\subsection{Схема взаимодействия компонентов}
+На схеме показаны основные этапы работы родительского и дочернего процессов. Оба процесса используют общую область памяти, но обращаются к буферу по очереди.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  block/.style={draw,rounded corners,minimum height=0.82cm,align=center,font=\small},
+  line/.style={-{Latex[length=2.4mm]},thick},
+  label/.style={font=\scriptsize,fill=white,inner sep=1.5pt}
+]
+\node[block,minimum width=9.0cm] (input) at (0,0) {Пользователь: имя файла и строки чисел};
+\node[block,minimum width=9.0cm] (parent) at (0,-1.4) {\texttt{parent}: \texttt{fork()}, \texttt{execl()}, чтение по 4096 байт};
+\node[block,minimum width=9.0cm] (shared) at (0,-3.05) {\texttt{shared.dat} $\longleftrightarrow$ \texttt{mmap(MAP\_SHARED)}\\буфер, \texttt{empty}, \texttt{ready}, \texttt{length}, \texttt{finished}};
+\node[block,minimum width=9.0cm] (child) at (0,-4.8) {\texttt{child}: разбор чисел, вычисление суммы};
+\node[block,minimum width=9.0cm] (out) at (0,-6.25) {Выходной файл: одна сумма на строку};
+\draw[line] (input) -- (parent);
+\draw[line] (parent) -- node[label,right]{\texttt{sem\_post(ready)}} (shared);
+\draw[line] (shared) -- node[label,right]{\texttt{sem\_wait(ready)}} (child);
+\draw[line] (child) -- (out);
+\draw[line] (child.west) -- ++(-0.62,0) |- node[label,pos=0.26,left]{\texttt{sem\_post(empty)}} (shared.west);
+\end{tikzpicture}
+\caption*{Рисунок~--- Схема взаимодействия процессов через общую память}
+\end{figure}
+
+Семафоры предотвращают преждевременную перезапись буфера: родитель не отправляет новую порцию, пока ребёнок не завершил обработку предыдущей. Дочерний процесс записывает результаты непосредственно в выходной файл, поэтому обратный канал для результатов не нужен.
+
+\Needspace{0.48\textheight}
+\section{Листинг ключевых фрагментов кода}
+Общая структура объявлена в заголовочном файле \texttt{shared.h}. Поле \texttt{length} определяет количество действительных байтов в буфере. Поле \texttt{finished} отмечает конец ввода, а \texttt{error} позволяет ребёнку сообщить о проблеме родителю.
+
+\begin{lstlisting}[style=cstyle,caption={Общая структура памяти}]
+#pragma once
+
+#include <semaphore.h>
+#include <stddef.h>
+
+typedef struct {
+    sem_t empty;
+    sem_t ready;
+    size_t length;
+    int finished;
+    int error;
+    char data[4096];
+} Shared;
+\end{lstlisting}
+
+Родитель создаёт временный файл для обмена данными и отображает его в память. После создания отображения инициализируются два семафора: \texttt{empty = 1} и \texttt{ready = 0}. В реальной программе после каждого системного вызова проверяется результат.
+
+\begin{lstlisting}[style=cstyle,caption={Отображение файла и инициализация семафоров}]
+int fd = open("shared.dat", O_RDWR | O_CREAT | O_TRUNC, 0600);
+ftruncate(fd, sizeof(Shared));
+
+Shared *ptr = mmap(NULL, sizeof(Shared),
+                   PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+close(fd);
+
+sem_init(&ptr->empty, 1, 1);
+sem_init(&ptr->ready, 1, 0);
+ptr->length = 0;
+ptr->finished = 0;
+ptr->error = 0;
+\end{lstlisting}
+
+После \texttt{fork()} ребёнок запускает самостоятельную программу, получая имя выходного файла через аргументы командной строки. В программе \texttt{child} снова создаётся отображение того же \texttt{shared.dat}.
+
+\begin{lstlisting}[style=cstyle,caption={Создание дочернего процесса}]
+pid_t pid = fork();
+
+if (pid == 0) {
+    execl("./child", "child", filename, (char *)NULL);
+    perror("execl");
+    ptr->error = 1;
+    sem_post(&ptr->empty);
+    _exit(1);
+}
+\end{lstlisting}
+
+Перед записью каждой порции родитель дожидается семафора \texttt{empty}. Затем посимвольно считывает не более 4096 байт, записывает длину порции и уведомляет ребёнка через \texttt{ready}. Если строка длиннее буфера, цикл повторяется.
+
+\begin{lstlisting}[style=cstyle,caption={Передача данных по частям}]
+if (sem_wait(&ptr->empty) == -1) {
+    perror("sem_wait empty");
+    failed = 1;
+    break;
+}
+
+size_t length = 0;
+int ch = 0;
+while (length < sizeof(ptr->data) && (ch = getchar()) != EOF) {
+    ptr->data[length++] = (char)ch;
+    if (ch == '\n') {
+        break;
+    }
+}
+ptr->length = length;
+ptr->finished = (ch == EOF);
+sem_post(&ptr->ready);
+\end{lstlisting}
+
+Ребёнок собирает очередное целое число по цифрам. Проверка с \texttt{INT\_MIN} и \texttt{INT\_MAX} предотвращает выход числа за допустимый диапазон ещё до добавления новой цифры.
+
+\begin{lstlisting}[style=cstyle,caption={Сборка числа из отдельных символов}]
+else if (ch >= '0' && ch <= '9') {
+    if (!started) {
+        started = 1;
+        sign = 1;
+    }
+    digits = 1;
+    int digit = ch - '0';
+    long long limit = (sign == -1) ? -(long long)INT_MIN : INT_MAX;
+    if (number > (limit - digit) / 10) {
+        failed = 1;
+        break;
+    }
+    number = number * 10 + digit;
+}
+\end{lstlisting}
+
+При встрече пробела или перевода строки текущее число добавляется к сумме. Только перевод строки завершает всю строку: в этот момент ребёнок записывает накопленную сумму в файл и обнуляет её перед следующей строкой.
+
+\begin{lstlisting}[style=cstyle,caption={Подсчёт суммы и запись результата}]
+long long value = sign * number;
+sum += value;
+number = 0;
+sign = 1;
+started = 0;
+digits = 0;
+has_number = 1;
+
+if (ch == '\n') {
+    if (!has_number || fprintf(out, "%lld\n", sum) < 0) {
+        failed = 1;
+        break;
+    }
+    sum = 0;
+    has_number = 0;
+}
+\end{lstlisting}
+
+Для корректной работы с произвольным количеством чисел локальные переменные \texttt{number} и \texttt{sum} сохраняются между порциями. После обработки ребёнок выполняет \texttt{sem\_post(empty)}, разрешая родителю использовать буфер снова. Полные исходные файлы расположены в \texttt{lab4/src/}.
+
+\Needspace{0.30\textheight}
+\section{Результаты работы}
+Программа собирается с помощью CMake в среде Linux (WSL). Проверены корректные суммы, некорректный ввод и работа процессов через \texttt{strace}.
+
+\subsection{Консольный вывод и результаты вычислений}
+Ниже показан пример запуска и содержимое выходного файла с суммой каждой строки.
+
+\begin{lstlisting}[style=terminal,caption={Пример запуска и содержимое выходного файла}]
+$ cd build
+$ ./parent
+Output file: result.txt
+Enter numbers line by line (Ctrl+D to finish):
+10 20 30
+1 2 3 4 5
+-5 10 15
+
+$ cat result.txt
+60
+15
+20
+\end{lstlisting}
+
+Порядок запуска важен для текущей реализации: программа \texttt{parent} обращается к дочернему исполняемому файлу по относительному пути \texttt{./child}, поэтому запуск производится из каталога \texttt{build}, где находятся оба файла.
+
+\subsection{Проверка некорректного ввода}
+При некорректных символах ребёнок устанавливает флаг ошибки, освобождает буфер и завершает работу. Родитель обнаруживает ошибку и тоже завершает выполнение.
+
+\begin{lstlisting}[style=terminal,caption={Пример ввода некорректного числа}]
+$ ./parent
+Output file: error_result.txt
+Enter numbers line by line (Ctrl+D to finish):
+10 20 abc
+Invalid number, empty line, or output error
+\end{lstlisting}
+
+Сообщения могут появляться в разном порядке из-за параллельной работы процессов. Также проверяются пустые строки и переполнение чисел.
+
+\subsection{Диагностика системных вызовов через strace}
+Трассировка двух процессов выполняется командой:
+
+\begin{lstlisting}[style=terminal,caption={Команда для получения трассировки}]
+$ cd build
+$ strace -f -o ../report/trace.txt ./parent
+\end{lstlisting}
+
+Параметр \texttt{-f} позволяет наблюдать системные вызовы как родителя, так и ребёнка. Для просмотра существенных строк трассировки используется фильтр:
+
+\begin{lstlisting}[style=terminal,caption={Выборка основных системных вызовов}]
+$ grep -E 'clone|execve\("./child"|MAP_SHARED|wait4|unlink' ../report/trace.txt
+\end{lstlisting}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.28\linewidth} >{\raggedright\arraybackslash}p{0.60\linewidth}}
+\toprule
+\textbf{Вызов в программе} & \textbf{Назначение и возможное отображение в strace} \\
+\midrule
+\texttt{fork()} & Создание ребёнка; в Linux может отображаться как \texttt{clone()} или \texttt{clone3()}. \\
+\texttt{execl()} & Запуск отдельной программы; соответствует \texttt{execve()}. \\
+\texttt{mmap()} & Отображение \texttt{shared.dat} с признаком \texttt{MAP\_SHARED}. \\
+\texttt{sem\_wait()} & Ожидание семафора; при блокировке может наблюдаться \texttt{futex()}. \\
+\texttt{waitpid()} & Ожидание ребёнка; обычно наблюдается \texttt{wait4()}. \\
+\texttt{unlink()} & Удаление служебного файла \texttt{shared.dat}. \\
+\bottomrule
+\end{tabular}
+\caption*{Таблица~--- Основные системные вызовы лабораторной работы}
+\end{table}
+
+Следует учитывать, что \texttt{sem\_wait()} не всегда вызывает системный \texttt{futex()}: если разрешение уже есть, ожидание может завершиться без обращения к ядру. Трассировка сохраняется в файле \texttt{report/trace.txt}.
+
+\subsection{Скриншоты результатов}
+В качестве иллюстраций приведены скриншоты успешного запуска, трассировки системных вызовов и обработки некорректного ввода. Изображения загружаются из каталога \texttt{report/screenshots/}.
+
+\reportscreenshot{run.png}{Успешный запуск и содержимое выходного файла}
+\reportscreenshot{strace.png}{Системные вызовы родительского и дочернего процессов}
+\reportscreenshot{error.png}{Обработка некорректных входных данных}
+
+\clearpage
+\section{Выводы}
+В этой лабораторной я выяснил, что два процесса вполне могут пользоваться одной памятью, но оставлять их без присмотра лучше не стоит. Для этого пришлось добавить два семафора, которые объясняют родителю, когда можно писать, а ребёнку --- когда можно читать. Самое забавное, что сложнее всего оказалось не посчитать сумму чисел, а организовать нормальную очередь между двумя программами.
+
+\end{document}
