@@ -1,0 +1,473 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Tinos}
+\setsansfont{Arimo}
+\setmonofont{DejaVu Sans Mono}
+\usepackage[russian]{babel}
+\usepackage{geometry}
+\geometry{left=38mm,right=25mm,top=38mm,bottom=25mm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\setlength{\emergencystretch}{3em}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\studentName}{Пантюхин Никита Олегович}
+\newcommand{\studentGroup}{М8О-201БВ-25}
+\newcommand{\checkerName}{Миронов Евгений Сергеевич}
+
+\definecolor{codebg}{RGB}{247,247,247}
+\definecolor{codeframe}{RGB}{205,205,205}
+\definecolor{codecomment}{RGB}{70,110,70}
+\definecolor{codekeyword}{RGB}{30,70,150}
+\definecolor{headingone}{HTML}{1F3864}
+\definecolor{headingtwo}{HTML}{2E5FA3}
+\renewcommand{\lstlistingname}{Листинг}
+\DeclareCaptionLabelSeparator{reportdash}{~---~}
+\captionsetup[lstlisting]{labelsep=reportdash}
+\titleformat{\section}
+  {\color{headingone}\bfseries\fontsize{14}{17}\selectfont}
+  {\thesection.}{0.5em}{}
+\titleformat{\subsection}
+  {\color{headingtwo}\bfseries\fontsize{13}{16}\selectfont}
+  {\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{18pt}{9pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\lstdefinestyle{cstyle}{
+  language=C,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment},backgroundcolor=\color{codebg},
+  frame=single,rulecolor=\color{codeframe},breaklines=true,
+  breakatwhitespace=false,showstringspaces=false,tabsize=4,
+  columns=fullflexible,keepspaces=true,captionpos=b,
+  aboveskip=0.7em,belowskip=0.9em
+}
+\lstdefinestyle{terminal}{
+  escapeinside={(*@}{@*)},
+  basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},
+  frame=single,rulecolor=\color{codeframe},breaklines=true,
+  breakatwhitespace=false,showstringspaces=false,
+  columns=fullflexible,keepspaces=true,captionpos=b,
+  aboveskip=0.7em,belowskip=0.9em
+}
+
+% Скриншоты автоматически подставляются при наличии файла в screenshots/.
+% До добавления изображения на его месте отображается подписанное поле.
+\newcommand{\reportscreenshot}[2]{%
+  \begin{figure}[H]
+  \centering
+  \IfFileExists{screenshots/#1}{%
+    \includegraphics[width=0.94\linewidth,height=7.0cm,keepaspectratio]{screenshots/#1}%
+  }{%
+    \fbox{\begin{minipage}[c][3.8cm][c]{0.86\linewidth}
+      \centering\small\color{gray}
+      Место для скриншота\\[0.6em]
+      \texttt{\detokenize{screenshots/#1}}
+    \end{minipage}}%
+  }
+  \caption*{Рисунок~--- #2}
+  \end{figure}
+}
+
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+{\fontsize{10}{12}\selectfont\bfseries
+МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ\\
+РОССИЙСКОЙ ФЕДЕРАЦИИ}\\[0.2cm]
+{\fontsize{10}{12}\selectfont
+Федеральное государственное автономное образовательное учреждение высшего образования\\
+\textbf{«Московский авиационный институт\\
+(национальный исследовательский университет)»}}
+
+\vspace{2.2cm}
+{\fontsize{16}{19}\selectfont\bfseries ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ}\\[0.15cm]
+{\fontsize{16}{19}\selectfont\bfseries № 5}
+
+\vspace{0.9cm}
+\textbf{Дисциплина:}\\[0.15cm]
+Операционные системы и архитектура компьютера
+
+\vspace{0.7cm}
+\textbf{Тема:}\\[0.15cm]
+Динамические библиотеки
+
+\vspace{2.0cm}
+\begin{flushright}
+\textbf{Выполнил:}\\[0.15cm]
+студент группы \studentGroup\\[0.1cm]
+\studentName\\[0.6cm]
+\textbf{Проверил:}\\[0.15cm]
+Преподаватель\\[0.1cm]
+\checkerName
+\end{flushright}
+\vfill
+Москва, 2026 г.
+\end{center}
+\end{titlepage}
+
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+\section{Цель работы}
+Цель работы --- приобрести практические навыки создания динамических библиотек и программ, использующих их функции. Необходимо реализовать два одинаковых контракта двумя различными способами, подключить одну библиотеку на этапе линковки первой программы, а во второй программе загружать и переключать библиотеки во время выполнения. В конце требуется сравнить оба способа подключения.
+
+\section{Краткое описание архитектуры решения}
+Программы написаны на языке C и собираются с помощью CMake в среде Linux (WSL). Проект состоит из двух динамических библиотек \texttt{lib1.so} и \texttt{lib2.so}, двух исполняемых файлов \texttt{program1} и \texttt{program2}, а также общего заголовочного файла \texttt{contracts.h}.
+
+Согласно варианту 11 необходимо вычислять производную функции $\cos x$ в точке $A$ с приращением $\Delta x$ и приближённое значение числа $\pi$ по заданному числу итераций $K$. Первая библиотека использует правую конечную разность и ряд Лейбница, вторая --- центральную конечную разность и произведение Валлиса. Формулы имеют вид:
+\[
+ D_1=\frac{\cos(A+\Delta x)-\cos A}{\Delta x},\qquad
+ D_2=\frac{\cos(A+\Delta x)-\cos(A-\Delta x)}{2\Delta x}.
+\]
+\[
+ \pi_1(K)=4\sum_{i=0}^{K-1}\frac{(-1)^i}{2i+1},\qquad
+ \pi_2(K)=2\prod_{i=1}^{K}\frac{4i^2}{4i^2-1}.
+\]
+
+Первая программа связывается с \texttt{lib1.so} на этапе линковки. При запуске динамический загрузчик автоматически находит библиотеку и отображает её сегменты в виртуальное адресное пространство процесса. В коде программы функции вызываются обычным способом.
+
+Вторая программа не имеет прямой зависимости от этих двух библиотек. Она открывает первую библиотеку через \texttt{dlopen()}, получает адреса функций через \texttt{dlsym()} и вызывает их через указатели. При вводе команды 0 текущая библиотека закрывается через \texttt{dlclose()}, после чего загружается другая библиотека и обновляются указатели. Обе программы обрабатывают команды 1 и 2; конец ввода завершает работу.
+
+\clearpage
+\subsection{Схема взаимодействия компонентов}
+На схеме показаны два независимых способа использования одних и тех же контрактов. Каждая программа выполняется в собственном процессе.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+ block/.style={draw,rounded corners,minimum height=0.85cm,align=center,font=\small,text width=5.1cm},
+ line/.style={-{Latex[length=2.4mm]},thick},
+ label/.style={font=\scriptsize,fill=white,inner sep=1.5pt}
+]
+\node[block,text width=10.6cm] (input) at (0,0) {Пользователь: команды 1 и 2; команда 0 для второй программы};
+\node[block] (p1) at (-3,-1.7) {\texttt{program1}\\Прямые вызовы функций};
+\node[block] (p2) at (3,-1.7) {\texttt{program2}\\Вызовы через указатели};
+\node[block] (l1) at (-3,-3.6) {Автоматическая загрузка\\\texttt{lib1.so}};
+\node[block] (dl) at (3,-3.6) {\texttt{dlopen()}, \texttt{dlsym()}, \texttt{dlclose()}};
+\node[block] (r1) at (-3,-5.5) {\texttt{Derivative()}, \texttt{Pi()}\\Реализация 1};
+\node[block] (r2) at (3,-5.5) {\texttt{lib1.so} или \texttt{lib2.so}\\Реализация 1 или 2};
+\node[block,text width=10.6cm] (out) at (0,-7.2) {Вывод результата вычислений в терминал};
+\draw[line] (input.south) -- ++(0,-0.25) -| (p1.north);
+\draw[line] (input.south) -- ++(0,-0.25) -| (p2.north);
+\draw[line] (p1) -- node[label,right]{\texttt{NEEDED}} (l1);
+\draw[line] (p2) -- (dl);
+\draw[line] (l1) -- (r1);
+\draw[line] (dl) -- (r2);
+\draw[line] (r1.south) -- ++(0,-0.25) -| (out.north);
+\draw[line] (r2.south) -- ++(0,-0.25) -| (out.north);
+\end{tikzpicture}
+\caption*{Рисунок~--- Схема двух способов подключения динамических библиотек}
+\end{figure}
+
+В обеих библиотеках функции имеют одинаковые имена, типы аргументов и возвращаемых значений. Благодаря этому во второй программе после переключения библиотеки не требуется изменять код обработки команд.
+
+\clearpage
+\section{Листинг ключевых фрагментов кода}
+В заголовочном файле \texttt{contracts.h} объявлены два общих контракта. Оба исходных файла библиотек реализуют эти функции.
+
+\begin{lstlisting}[style=cstyle,caption={Объявления общих контрактов}]
+#pragma once
+
+float Derivative(float A, float deltaX);
+float Pi(int K);
+\end{lstlisting}
+
+В первой библиотеке производная вычисляется по правой конечной разности. Для приближения числа $\pi$ используются $K$ членов ряда Лейбница с чередующимися знаками.
+
+\begin{lstlisting}[style=cstyle,caption={Реализация функций в lib1.c}]
+#include "contracts.h"
+#include <math.h>
+
+float Derivative(float A, float deltaX) {
+    return (cosf(A + deltaX) - cosf(A)) / deltaX;
+}
+
+float Pi(int K) {
+    double result = 0.0;
+
+    for (int i = 0; i < K; i++) {
+        if (i % 2 == 0) {
+            result += 1.0 / (2.0 * i + 1);
+        } else {
+            result -= 1.0 / (2.0 * i + 1);
+        }
+    }
+
+    return 4.0 * result;
+}
+\end{lstlisting}
+
+Во второй библиотеке используется центральная конечная разность и произведение Валлиса. Промежуточный результат числа $\pi$ в обеих реализациях имеет тип \texttt{double}, а возвращаемое значение соответствует контракту \texttt{float}.
+
+\begin{lstlisting}[style=cstyle,caption={Реализация функций в lib2.c}]
+#include "contracts.h"
+#include <math.h>
+
+float Derivative(float A, float deltaX) {
+    return (cosf(A + deltaX) - cosf(A - deltaX)) / (2 * deltaX);
+}
+
+float Pi(int K) {
+    double result = 2.0;
+
+    for (int i = 1; i <= K; i++) {
+        result *= (4.0 * i * i) / (4.0 * i * i - 1);
+    }
+
+    return result;
+}
+\end{lstlisting}
+
+В первой программе подключается заголовочный файл \texttt{contracts.h}. Вызовы функций выполняются непосредственно по именам; конкретная библиотека определяется при линковке. Ниже приведены фрагменты обработки команд после проверки аргументов.
+
+\begin{lstlisting}[style=cstyle,caption={Вызовы функций в program1.c}]
+#include <stdio.h>
+#include "contracts.h"
+
+/* ... */
+printf("%f\n", Derivative(A, deltaX));
+/* ... */
+printf("%f\n", Pi(K));
+\end{lstlisting}
+
+Во второй программе используется заголовочный файл \texttt{dlfcn.h}. При запуске открывается первая библиотека. Флаг \texttt{RTLD\_NOW} требует разрешить необходимые внешние символы до успешного возврата из \texttt{dlopen()}. Затем адреса функций преобразуются к указателям соответствующих типов. В полной программе проверяются результаты загрузки и получения адресов.
+
+\begin{lstlisting}[style=cstyle,caption={Загрузка библиотеки и получение адресов функций}]
+void *handle = dlopen("./build/lib1.so", RTLD_NOW);
+/* ... */
+float (*derivative)(float, float) =
+    (float (*)(float, float)) dlsym(handle, "Derivative");
+float (*pi)(int) = (float (*)(int)) dlsym(handle, "Pi");
+\end{lstlisting}
+
+При получении команды 0 закрывается текущая библиотека, открывается другая и повторно определяются адреса функций. Старые указатели после закрытия библиотеки использовать нельзя.
+
+\begin{lstlisting}[style=cstyle,caption={Переключение динамической библиотеки}]
+if (command == 0) {
+    dlclose(handle);
+
+    if (library == 1) {
+        library = 2;
+        handle = dlopen("./build/lib2.so", RTLD_NOW);
+    } else {
+        library = 1;
+        handle = dlopen("./build/lib1.so", RTLD_NOW);
+    }
+    /* ... */
+    derivative = (float (*)(float, float))
+        dlsym(handle, "Derivative");
+    pi = (float (*)(int)) dlsym(handle, "Pi");
+    /* ... */
+}
+\end{lstlisting}
+
+При вычислениях вторая программа обращается к функциям через указатели \texttt{derivative} и \texttt{pi}. При окончании ввода текущая библиотека закрывается.
+
+\begin{lstlisting}[style=cstyle,caption={Вызовы функций и завершение program2}]
+printf("%f\n", derivative(A, deltaX));
+/* ... */
+printf("%f\n", pi(K));
+/* ... */
+dlclose(handle);
+return 0;
+\end{lstlisting}
+
+Сборка выполняется с помощью CMake. Параметр \texttt{SHARED} задаёт тип библиотеки, а \texttt{PREFIX} позволяет получить имена \texttt{lib1.so} и \texttt{lib2.so}. Математическая библиотека подключается к обеим реализациям. Первая программа связывается с \texttt{lib1}, а вторая --- только с интерфейсом динамической загрузки.
+
+\begin{lstlisting}[style=terminal,caption={Настройка сборки в CMakeLists.txt}]
+cmake_minimum_required(VERSION 3.16)
+project(lab5 C)
+set(CMAKE_C_STANDARD 11)
+
+add_library(lib1 SHARED src/lib1.c)
+add_library(lib2 SHARED src/lib2.c)
+set_target_properties(lib1 lib2 PROPERTIES PREFIX "")
+target_link_libraries(lib1 PRIVATE m)
+target_link_libraries(lib2 PRIVATE m)
+
+add_executable(program1 src/program1.c)
+add_executable(program2 src/program2.c)
+target_link_libraries(program1 PRIVATE lib1)
+target_link_libraries(program2 PRIVATE dl)
+\end{lstlisting}
+
+Полные исходные файлы расположены в \texttt{lab5/src/}.
+
+\Needspace{0.30\textheight}
+\section{Результаты работы}
+Обе программы собраны и запущены в Linux (WSL). Сборка выполняется из каталога \texttt{lab5} командами:
+
+\begin{lstlisting}[style=terminal,caption={Сборка проекта}]
+$ cmake -S . -B build
+$ cmake --build build
+\end{lstlisting}
+
+\subsection{Консольный вывод и результаты вычислений}
+Ниже приведены результаты запусков, зафиксированные в трассировках. Для завершения ввода используется Ctrl+D.
+
+\begin{lstlisting}[style=terminal,caption={Запуск первой программы}]
+$ ./build/program1
+1 0 0.1
+-0.049958
+2 10
+3.041840
+\end{lstlisting}
+
+\begin{lstlisting}[style=terminal,caption={Запуск второй программы и переключение библиотек}]
+$ ./build/program2
+(*@Подключена библиотека №1@*)
+1 0 0.1
+-0.049958
+2 10
+3.041840
+0
+(*@Подключена библиотека №2@*)
+1 0 0.1
+0.000000
+2 10
+3.067704
+0
+(*@Подключена библиотека №1@*)
+2 10
+3.041840
+\end{lstlisting}
+
+В точке $A=0$ точное значение производной равно нулю, что в данном примере совпадает с результатом центральной разности. При $K=10$ обе реализации числа $\pi$ дают приближённые значения. Обратное переключение возвращает исходный результат. Вторую программу следует запускать из каталога \texttt{lab5}, поскольку в \texttt{dlopen()} используются относительные пути \texttt{./build/lib1.so} и \texttt{./build/lib2.so}.
+
+\subsection{Проверка некорректного ввода}
+Программы проверяют число считанных аргументов, ненулевое значение приращения и положительное количество итераций. При неверном значении аргумента или неизвестной числовой команде выводится сообщение об ошибке, после чего можно продолжить ввод. При неудачном считывании аргументов цикл завершается. Во второй программе дополнительно проверяется успешность загрузки библиотеки и получения адресов функций.
+
+\begin{lstlisting}[style=terminal,caption={Проверочный сценарий для некорректных аргументов}]
+$ ./build/program1
+1 1 0
+(*@Приращение не может быть равно нулю@*)
+2 0
+(*@Количество итераций должно быть положительным@*)
+9
+(*@Неизвестная команда@*)
+\end{lstlisting}
+
+\subsection{Анализ динамических зависимостей}
+Утилита \texttt{ldd} показывает библиотеки, необходимые при запуске программы, а \texttt{readelf -d} позволяет посмотреть записи динамической секции ELF-файла.
+
+\begin{lstlisting}[style=terminal,caption={Команды для анализа зависимостей}]
+$ ldd ./build/program1
+$ ldd ./build/program2
+$ readelf -d ./build/program1 | grep -E 'NEEDED|RPATH|RUNPATH'
+$ readelf -d ./build/program2 | grep -E 'NEEDED|RPATH|RUNPATH'
+\end{lstlisting}
+
+В выводе \texttt{ldd} первой программы присутствуют \texttt{lib1.so}, \texttt{libc.so.6} и \texttt{libm.so.6}; у второй из этих библиотек присутствует только \texttt{libc.so.6}. В динамической секции первой программы обнаружены записи \texttt{NEEDED} для \texttt{lib1.so} и \texttt{libc.so.6}, а также \texttt{RUNPATH}, указывающий на каталог сборки. Во второй программе обнаружена только запись \texttt{NEEDED} для \texttt{libc.so.6}. Математическая библиотека является зависимостью наших библиотек, поэтому не указана непосредственно в динамической секции первой программы.
+
+Отсутствие \texttt{lib1.so} и \texttt{lib2.so} в динамической секции второй программы подтверждает, что их загрузка не определяется при линковке исполняемого файла. В используемом окружении функции динамической загрузки входят в \texttt{libc.so.6}.
+
+\subsection{Диагностика системных вызовов через strace}
+Для обеих программ выполнена полная трассировка системных вызовов без фильтрации:
+
+\begin{lstlisting}[style=terminal,caption={Команды для получения полной трассировки}]
+$ strace -o report/trace_program1.txt ./build/program1
+$ strace -o report/trace_program2.txt ./build/program2
+\end{lstlisting}
+
+В первой трассировке на строке 9 открывается файл \texttt{lib1.so}, на строках 12--15 отображаются его сегменты, а на строке 16 закрывается файловый дескриптор. Загрузка выполняется до чтения команд. Отображения библиотек сохраняются до завершения процесса.
+
+\begin{lstlisting}[style=terminal,caption={Отображение первой библиотеки при запуске program1}]
+mmap(NULL, 16408, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x793eb2b30000
+mmap(0x793eb2b31000, 4096, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x1000) = 0x793eb2b31000
+close(3) = 0
+\end{lstlisting}
+
+Во второй трассировке первая библиотека открывается на строке 33 в результате вызова \texttt{dlopen()}. После команды 0 на строках 65--66 удаляются отображения \texttt{lib1.so} и \texttt{libm.so.6}, затем на строке 67 открывается \texttt{lib2.so}.
+
+\begin{lstlisting}[style=terminal,caption={Переключение библиотеки в program2}]
+read(0, "0\n", 1024) = 2
+munmap(0x7e6d433e6000, 16408) = 0
+munmap(0x7e6d432f1000, 950296) = 0
+openat(AT_FDCWD, "./build/lib2.so", O_RDONLY|O_CLOEXEC) = 3
+\end{lstlisting}
+
+При повторной команде 0 на строках 97--99 наблюдается обратное переключение. После конца ввода на строках 127--128 выполняется окончательная выгрузка библиотек. В обоих случаях процесс завершается с кодом 0.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.25\linewidth} >{\raggedright\arraybackslash}p{0.64\linewidth}}
+\toprule
+\textbf{Вызов} & \textbf{Назначение} \\
+\midrule
+\texttt{openat()} & Открытие файла библиотеки. \\
+\texttt{mmap()} & Отображение сегментов с необходимыми правами доступа. \\
+\texttt{mprotect()} & Защита части данных после динамической линковки. \\
+\texttt{close()} & Закрытие файлового дескриптора без удаления отображения. \\
+\texttt{munmap()} & Удаление отображений при выгрузке библиотеки. \\
+\bottomrule
+\end{tabular}
+\caption*{Таблица~--- Основные системные вызовы лабораторной работы}
+\end{table}
+
+Функции \texttt{dlopen()}, \texttt{dlsym()} и \texttt{dlclose()} не являются системными вызовами. В \texttt{strace} видны обращения к ядру, которые выполняются при работе динамического загрузчика. Полные исходные трассировки сохранены в файлах \texttt{report/trace\_program1.txt} и \texttt{report/trace\_program2.txt}; приведённые листинги содержат только отдельные строки для пояснения.
+
+\subsection{Сравнение двух способов подключения библиотек}
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.29\linewidth} >{\raggedright\arraybackslash}p{0.28\linewidth} >{\raggedright\arraybackslash}p{0.30\linewidth}}
+\toprule
+\textbf{Характеристика} & \textbf{program1} & \textbf{program2} \\
+\midrule
+Выбор библиотеки & При линковке & При выполнении \\
+Загрузка & Автоматически до \texttt{main()} & Через \texttt{dlopen()} \\
+Вызов функций & По имени & Через указатель из \texttt{dlsym()} \\
+Переключение & Не предусмотрено & Команда 0 \\
+Выгрузка & При завершении процесса & Через \texttt{dlclose()} \\
+\bottomrule
+\end{tabular}
+\caption*{Таблица~--- Сравнение способов использования библиотек}
+\end{table}
+
+В первой трассировке зарегистрировано 63 системных вызова, включая 16 вызовов \texttt{mmap()} и один \texttt{munmap()}. Во второй --- 129 системных вызовов, включая 35 вызовов \texttt{mmap()} и 10 \texttt{munmap()}. Разница связана с повторной загрузкой и выгрузкой библиотек, а также с большим числом пользовательских команд во втором запуске. По этим данным нельзя напрямую сравнивать скорость двух способов подключения.
+
+Первый способ проще в реализации, поскольку загрузкой управляет динамический загрузчик. Второй позволяет изменять используемую реализацию без пересборки и перезапуска программы, но требует самостоятельно управлять дескриптором библиотеки и указателями на функции.
+
+\clearpage
+\subsection{Скриншоты результатов}
+Изображения загружаются из каталога \texttt{report/screenshots/}. Скриншоты показывают работу обеих программ, обработку ошибочного ввода, зависимости и ключевые участки полных трассировок.
+
+\reportscreenshot{run_program1.png}{Выполнение первой программы}
+\reportscreenshot{run_program2.png}{Выполнение второй программы и переключение библиотек}
+\reportscreenshot{error.png}{Обработка некорректных входных данных}
+\reportscreenshot{dependencies.png}{Анализ динамических зависимостей через ldd и readelf}
+\reportscreenshot{strace_program1.png}{Отображение первой библиотеки при запуске программы}
+\reportscreenshot{strace_program2.png}{Выгрузка первой библиотеки и загрузка второй}
+
+\clearpage
+\section{Выводы}
+Написать две библиотеки оказалось гораздо проще, чем разобраться в том, как они загружаются. Зато теперь я знаю, что программа может поменять способ вычисления числа π прямо во время работы и даже не заметить, что одна библиотека уступила место другой. Думаю, в дальнейшем это поможет мне лучше понимать устройство больших программ, в которых далеко не всё обязательно должно быть собрано в один исполняемый файл.
+
+\end{document}
