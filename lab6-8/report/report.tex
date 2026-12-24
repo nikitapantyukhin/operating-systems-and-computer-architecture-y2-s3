@@ -1,0 +1,541 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Tinos}
+\setsansfont{Arimo}
+\setmonofont{DejaVu Sans Mono}
+\usepackage[russian]{babel}
+\usepackage{geometry}
+\geometry{left=38mm,right=25mm,top=38mm,bottom=25mm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\setlength{\emergencystretch}{3em}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\studentName}{Пантюхин Никита Олегович}
+\newcommand{\studentGroup}{М8О-201БВ-25}
+\newcommand{\checkerName}{Миронов Евгений Сергеевич}
+
+\definecolor{codebg}{RGB}{247,247,247}
+\definecolor{codeframe}{RGB}{205,205,205}
+\definecolor{codecomment}{RGB}{70,110,70}
+\definecolor{codekeyword}{RGB}{30,70,150}
+\definecolor{headingone}{HTML}{1F3864}
+\definecolor{headingtwo}{HTML}{2E5FA3}
+\renewcommand{\lstlistingname}{Листинг}
+\DeclareCaptionLabelSeparator{reportdash}{~---~}
+\captionsetup[lstlisting]{labelsep=reportdash}
+\captionsetup[table]{name=Таблица,labelsep=reportdash}
+\captionsetup[figure]{name=Рисунок,labelsep=reportdash}
+\titleformat{\section}
+  {\color{headingone}\bfseries\fontsize{14}{17}\selectfont}
+  {\thesection.}{0.5em}{}
+\titleformat{\subsection}
+  {\color{headingtwo}\bfseries\fontsize{13}{16}\selectfont}
+  {\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{18pt}{9pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\lstdefinestyle{cstyle}{
+  language=C,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment},backgroundcolor=\color{codebg},
+  frame=single,rulecolor=\color{codeframe},breaklines=true,
+  breakatwhitespace=false,showstringspaces=false,tabsize=4,
+  columns=fullflexible,keepspaces=true,captionpos=b,
+  aboveskip=0.7em,belowskip=0.9em
+}
+\lstdefinestyle{terminal}{
+  escapeinside={(*@}{@*)},
+  basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},
+  frame=single,rulecolor=\color{codeframe},breaklines=true,
+  breakatwhitespace=false,showstringspaces=false,
+  columns=fullflexible,keepspaces=true,captionpos=b,
+  aboveskip=0.7em,belowskip=0.9em
+}
+
+% Скриншоты автоматически подставляются при наличии файла в screenshots/.
+% До добавления изображения на его месте отображается подписанное поле.
+\newcommand{\reportscreenshot}[2]{%
+  \begin{figure}[H]
+  \centering
+  \IfFileExists{screenshots/#1}{%
+    \includegraphics[width=0.94\linewidth,height=7.0cm,keepaspectratio]{screenshots/#1}%
+  }{%
+    \fbox{\begin{minipage}[c][3.8cm][c]{0.86\linewidth}
+      \centering\small\color{gray}
+      Место для скриншота\\[0.6em]
+      \texttt{\detokenize{screenshots/#1}}
+    \end{minipage}}%
+  }
+  \caption{#2}
+  \end{figure}
+}
+
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+{\fontsize{10}{12}\selectfont\bfseries
+МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ\\
+РОССИЙСКОЙ ФЕДЕРАЦИИ}\\[0.2cm]
+{\fontsize{10}{12}\selectfont
+Федеральное государственное автономное образовательное учреждение высшего образования\\
+\textbf{«Московский авиационный институт\\
+(национальный исследовательский университет)»}}
+
+\vspace{2.2cm}
+{\fontsize{16}{19}\selectfont\bfseries ОТЧЁТ ПО ЛАБОРАТОРНЫМ РАБОТАМ}\\[0.15cm]
+{\fontsize{16}{19}\selectfont\bfseries № 6--8}
+
+\vspace{0.9cm}
+\textbf{Дисциплина:}\\[0.15cm]
+Операционные системы и архитектура компьютера
+
+\vspace{0.7cm}
+\textbf{Тема:}\\[0.15cm]
+Распределённая система асинхронной обработки запросов
+
+\vspace{2.0cm}
+\begin{flushright}
+\textbf{Выполнил:}\\[0.15cm]
+студент группы \studentGroup\\[0.1cm]
+\studentName\\[0.6cm]
+\textbf{Проверил:}\\[0.15cm]
+Преподаватель\\[0.1cm]
+\checkerName
+\end{flushright}
+\vfill
+Москва, 2026 г.
+\end{center}
+\end{titlepage}
+
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+\section{Цель работы}
+Цель работы --- получить практические навыки обмена сообщениями между процессами, отложенной обработки запросов и совместной работы отдельных программ. Необходимо реализовать управляющий и вычислительные узлы, объединить их в заданную топологию и организовать асинхронное выполнение команд. При аварийном завершении вычислительного узла его родители должны продолжать работать, а недоступность узлов должна обнаруживаться отдельной командой.
+
+\section{Краткое описание архитектуры решения}
+Программа написана на языке C и собирается с помощью CMake в Linux (WSL). Проект состоит из программ \texttt{controller} и \texttt{worker}, общего файла \texttt{shared.c} и заголовочного файла \texttt{shared.h}. Согласно варианту 4 используются топология №1 --- списки вычислительных узлов, набор команд №2 --- локальный целочисленный словарь и проверка доступности №1 --- \texttt{pingall}.
+
+Управляющий процесс читает команды пользователя, хранит таблицу узлов и создаёт процессы через \texttt{fork()} и \texttt{execl()}. В таблице различаются ID узла, PID процесса и ID родителя в списке. Все вычислительные процессы с точки зрения ОС являются детьми контроллера. Параметр \texttt{parent} задаёт их связь при передаче сообщений, а не родителя в дереве процессов Linux.
+
+Команда \texttt{create id -1} создаёт новую голову списка. Другой узел можно добавить после существующего доступного родителя, у которого ещё нет потомка. Контроллер соединяется только с головами списков. Каждый вычислительный узел имеет соединение с родителем и, если список продолжается, со следующим узлом.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{>{\ttfamily\raggedright\arraybackslash}p{0.37\linewidth} >{\raggedright\arraybackslash}p{0.53\linewidth}}
+\toprule
+\normalfont\textbf{Команда} & \textbf{Назначение} \\
+\midrule
+create id parent & Создать вычислительный узел. \\
+exec id name value & Записать или изменить значение ключа. \\
+exec id name & Прочитать значение ключа. \\
+remove id & Удалить узел, сохранив связь с потомком. \\
+pingall & Вывести ID недоступных узлов. \\
+exit & Завершить программу и её процессы. \\
+\bottomrule
+\end{tabular}
+\caption{Пользовательские команды}
+\end{table}
+
+Для обмена используется библиотека ZeroMQ, транспорт IPC и сокеты DEALER--DEALER. Адрес вычислительного узла содержит его PID и имеет вид \texttt{ipc://@lab6-8-1-PID}. Один контекст ZeroMQ создаётся в каждом процессе. Такой сокет позволяет отправлять несколько сообщений, не ожидая ответа после каждого из них.
+
+В контроллере и вычислительных узлах работает цикл с \texttt{zmq\_poll()}. Контроллер ожидает ввод и ответы, а вычислительный узел --- команды родителя и ответы потомка. Если команда адресована другому ID, узел передаёт её дальше и сразу возвращается к ожиданию событий. Ответы идут в обратном направлении. Для отправки применяется \texttt{ZMQ\_DONTWAIT}: заполненная очередь приводит к ошибке отправки, а не к блокировке процесса.
+
+Каждый запрос имеет номер и срок действия. После отправки \texttt{exec} контроллер добавляет запись в динамический массив \texttt{Pending} и может принять следующую команду. При получении ответа номер позволяет найти нужный запрос. Срок вычисляется по \texttt{CLOCK\_MONOTONIC}; в текущей программе он составляет 2000 мс. Узлы отбрасывают запросы, срок которых уже истёк. Это не отменяет операцию, начатую до истечения срока, и не откатывает её результат при потере подтверждения.
+
+Словарь каждого узла --- обычный динамический массив. В каждом элементе хранятся имя ключа и целочисленное значение. Ключ состоит из латинских букв и цифр, значение имеет тип \texttt{int}. Поиск выполняется циклом. При добавлении нового ключа память увеличивается через \texttt{realloc()}, а при повторной записи изменяется существующий элемент. Словари и строки сообщений принадлежат отдельным процессам и не являются общей памятью.
+
+\Needspace{0.48\textheight}
+\subsection{Схема взаимодействия компонентов}
+На схеме показан пример с двумя списками. Для обращения к узлу 30 запрос проходит через узлы 10 и 20. Каждый узел хранит собственный словарь.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+ block/.style={draw,rounded corners,minimum height=0.85cm,align=center,font=\small,text width=4.0cm},
+ line/.style={<->,>=Latex,thick},
+ label/.style={font=\scriptsize,fill=white,inner sep=1.5pt}
+]
+\node[block,text width=9.0cm] (input) at (0,0) {Пользователь: команды управления и \texttt{exec}};
+\node[block,text width=9.0cm] (controller) at (0,-1.55) {\texttt{controller}: таблица узлов и ожидаемых ответов};
+\node[block] (w10) at (-2.8,-3.65) {\texttt{worker}, ID 10\\Локальный словарь};
+\node[block] (w40) at (2.8,-3.65) {\texttt{worker}, ID 40\\Локальный словарь};
+\node[block] (w20) at (-2.8,-5.70) {\texttt{worker}, ID 20\\Локальный словарь};
+\node[block] (w30) at (-2.8,-7.75) {\texttt{worker}, ID 30\\Локальный словарь};
+\draw[line] (input) -- (controller);
+\draw[line] (controller.south) -- ++(0,-0.3) -| (w10.north);
+\draw[line] (controller.south) -- ++(0,-0.3) -| (w40.north);
+\draw[line] (w10) -- node[label,right]{ZeroMQ / IPC} (w20);
+\draw[line] (w20) -- node[label,right]{запрос вниз, ответ вверх} (w30);
+\end{tikzpicture}
+\caption{Топология списков вычислительных узлов}
+\end{figure}
+
+При обычном удалении узла 20 контроллер останавливает его и соединяет узел 10 с узлом 30. Процесс узла 30 не перезапускается, поэтому его словарь сохраняется. При \texttt{kill -9} такого переподключения нет: узел 30 остаётся в системе, но путь к нему проходит через недоступный узел. Узлы 10 и 40 при этом продолжают работать.
+
+\clearpage
+\section{Листинг ключевых фрагментов кода}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+После проверки ID и родителя контроллер создаёт вычислительный процесс. В новую программу передаётся строковое представление ID.
+
+\begin{lstlisting}[style=cstyle,caption={Создание и запуск вычислительного процесса}]
+pid_t pid = fork();
+if (pid == -1) {
+    perror("fork");
+    return;
+}
+if (pid == 0) {
+    execl("./worker", "worker", id_text, (char *)NULL);
+    perror("execl worker");
+    _exit(1);
+}
+\end{lstlisting}
+\end{minipage}
+
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+В общей функции \texttt{open\_socket()} создаётся сокет DEALER и адрес на основе PID. Вычислительный процесс выполняет \texttt{zmq\_bind()}, а его сосед --- \texttt{zmq\_connect()}. Ниже приведён фрагмент этой функции; закрытие сокета при ошибке выполняется в её оставшейся части.
+
+\begin{lstlisting}[style=cstyle,caption={Создание и подключение сокета ZeroMQ}]
+void *socket = zmq_socket(context, ZMQ_DEALER);
+if (socket == NULL) {
+    return NULL;
+}
+
+char address[64];
+snprintf(address, sizeof(address), "ipc://@lab6-8-1-%ld", (long)pid);
+
+int linger = 1000;
+int result = zmq_setsockopt(socket, ZMQ_LINGER, &linger, sizeof(linger));
+if (result == 0) {
+    if (bind_socket) {
+        result = zmq_bind(socket, address);
+    } else {
+        result = zmq_connect(socket, address);
+    }
+}
+\end{lstlisting}
+\end{minipage}
+
+\Needspace{0.32\textheight}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+После отправки вычислительной команды контроллер сохраняет её номер, ID узла и время окончания ожидания. В этом месте нет ожидания результата: оно выполняется при последующих проходах цикла обработки событий.
+
+\begin{lstlisting}[style=cstyle,caption={Регистрация запроса без ожидания ответа}]
+size_t number = ++controller->next_number;
+long long deadline = milliseconds() + TIMEOUT_MS;
+if (send_request(controller->nodes[root].socket, number, deadline, text)) {
+    Pending pending = {number, id, deadline};
+    controller->pending[controller->pending_count++] = pending;
+} else {
+    print_reply(id, NULL);
+}
+\end{lstlisting}
+\end{minipage}
+
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+Вычислительный узел ожидает события на двух соединениях. Сокет потомка добавляется только тогда, когда у узла есть продолжение списка.
+
+\begin{lstlisting}[style=cstyle,caption={Ожидание сообщений родителя и потомка}]
+zmq_pollitem_t sockets[2] = {0};
+sockets[0].socket = parent;
+sockets[0].events = ZMQ_POLLIN;
+sockets[1].fd = -1;
+if (child != NULL) {
+    sockets[1].socket = child;
+    sockets[1].events = ZMQ_POLLIN;
+}
+
+if (zmq_poll(sockets, 2, -1) == -1) {
+    if (errno == EINTR) {
+        continue;
+    }
+    perror("zmq_poll");
+    failed = 1;
+    break;
+}
+\end{lstlisting}
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+Полученный запрос проверяется по сроку действия. Если его ID отличается от собственного ID узла, сообщение передаётся потомку без ожидания ответа. Ответ потомка обрабатывается другой веткой того же цикла и передаётся родителю.
+
+\begin{lstlisting}[style=cstyle,caption={Проверка срока действия и пересылка запроса}]
+if (milliseconds() >= deadline) {
+    free(message);
+    continue;
+}
+
+if (target != id) {
+    if (child == NULL || !send_text(child, message)) {
+        if (!send_reply(parent, number, "Error: Node is unavailable")) {
+            perror("send error to parent");
+        }
+    }
+    free(message);
+    continue;
+}
+\end{lstlisting}
+\end{minipage}
+
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+При чтении словаря узел последовательно сравнивает ключ с именами элементов. Отсутствующий ключ возвращает сообщение \texttt{not found}, а найденный --- сохранённое число. При записи в тот же ключ меняется его значение; для нового ключа выделяется память.
+
+\begin{lstlisting}[style=cstyle,caption={Поиск ключа и чтение значения словаря}]
+size_t i = 0;
+while (i < *count && strcmp((*items)[i].name, name) != 0) {
+    i++;
+}
+
+if (value == NULL) {
+    char *reply;
+    int result;
+    if (i == *count) {
+        result = asprintf(&reply, "Ok: '%s' not found", name);
+    } else {
+        result = asprintf(&reply, "Ok: %d", (*items)[i].value);
+    }
+    if (result == -1) {
+        return NULL;
+    }
+    return reply;
+}
+\end{lstlisting}
+\end{minipage}
+
+\clearpage
+\section{Результаты работы}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+Окончательная версия программы собрана без ошибок и предупреждений. Сборка выполняется из каталога \texttt{lab6-8}:
+
+\begin{lstlisting}[style=terminal,caption={Сборка и запуск проекта}]
+$ cmake -S . -B build
+$ cmake --build build
+$ cd build
+$ ./controller
+\end{lstlisting}
+\end{minipage}
+
+Запуск производится из \texttt{build}: относительный путь \texttt{./worker} задаётся при вызове \texttt{execl()}. Ниже приведён фактический вывод отдельных проверочных запусков. PID меняются при повторном запуске. Из-за асинхронных ответов приглашение \texttt{>} иногда появляется раньше результата; этот порядок в листингах сохранён.
+
+\subsection{Консольный вывод и работа словарей}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+Созданы цепочка $10 \to 20 \to 30$ и отдельный узел 40. В словарь узла 30 записано значение 77, затем оно изменено на 99. В словаре узла 10 того же ключа нет. После удаления промежуточного узла 20 узел 30 остаётся доступен и возвращает прежнее значение. В листинге приведён фрагмент этого запуска.
+
+\begin{lstlisting}[style=terminal,caption={Независимость словарей, изменение значения и удаление узла}]
+exec 10 apple
+> Ok:10: 'apple' not found
+exec 30 apple 99
+> Ok:30
+exec 30 apple
+> Ok:30: 99
+pingall
+Ok: -1
+> remove 20
+Ok
+> exec 30 apple
+> Ok:30: 99
+pingall
+Ok: -1
+> exit
+\end{lstlisting}
+\end{minipage}
+
+Таким образом, проверены создание нескольких списков, чтение и изменение словаря, независимость данных разных узлов и сохранение словаря потомка после удаления. Команда \texttt{pingall} до и после удаления вернула \texttt{Ok: -1}.
+
+\Needspace{0.70\textheight}
+\subsection{Проверка некорректного ввода}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+Проверены повторный ID, отсутствующий родитель, зарезервированный ID~$-1$, переполнение ID, неверный ключ и переполнение значения. В этом запуске ввод завершён через EOF, после чего управляющий и вычислительный процессы завершились.
+
+\begin{lstlisting}[style=terminal,caption={Фактические сообщения при некорректном вводе}]
+> create 10 -1
+Ok: 479699
+> create 10 -1
+Error: Already exists
+> create 20 999
+Error: Parent not found
+> create -1 -1
+Error: Invalid id
+> create 4294967306 -1
+Error: Invalid command
+> exec 10x apple 7
+Error: Invalid command
+> exec 99 apple
+Error:99: Not found
+> exec 10 bad_key 7
+> Error:10: Invalid name
+exec 10 apple 2147483648
+> Error:10: Invalid value
+exec 10 apple 1 extra
+Error:10: Invalid command
+> remove 99
+Error: Not found
+>
+\end{lstlisting}
+\end{minipage}
+
+Число \texttt{4294967306} и строка \texttt{10x} не принимаются как ID узла 10. Значение \texttt{2147483648} выходит за диапазон \texttt{int} в используемом окружении. После сообщений об ошибках программа продолжает принимать команды. Ошибка отправки ответа выводится в \texttt{stderr}, но сама по себе не завершает исправный вычислительный узел.
+
+\Needspace{0.80\textheight}
+\subsection{Асинхронная обработка внутри одной цепочки}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+Для проверки создана цепочка $10 \to 20$. Сначала в словарь узла 20 записано 77. Затем из другого терминала процесс с PID~479716 был остановлен командой \texttt{kill -STOP 479716}. Контроллеру отправлены запись нового значения в узел 20 и команда узлу 10. Ответ \texttt{Ok:10} появился, пока узел 20 ещё оставался остановленным. Только после этого истёк срок запроса к узлу 20.
+
+\begin{lstlisting}[style=terminal,caption={Асинхронный ответ и проверка просроченных команд}]
+> create 10 -1
+Ok: 479708
+> create 20 10
+Ok: 479716
+> exec 20 apple 77
+> Ok:20
+exec 20 apple 999
+exec 10 orange 7
+> > Ok:10
+Error:20: Node is unavailable
+exec 20 apple
+> Ok:20: 77
+remove 20
+Error: Node is unavailable
+> exec 20 apple
+> Ok:20: 77
+pingall
+Ok: -1
+> exit
+\end{lstlisting}
+\end{minipage}
+
+После первой ошибки выполнена команда \texttt{kill -CONT 479716}. Значение осталось равным 77: просроченная запись 999 была отброшена. Затем узел снова остановлен, и проверена команда \texttt{remove 20}. После ошибки удаления и повторного \texttt{SIGCONT} процесс продолжил работать и вернул 77. Команда \texttt{pingall} подтвердила доступность обоих узлов.
+
+Асинхронными являются команды \texttt{exec}. Перед \texttt{create}, \texttt{remove} и \texttt{pingall} контроллер дожидается ранее отправленных запросов или истечения их сроков. Эти служебные операции выполняются последовательно.
+
+\Needspace{0.90\textheight}
+\subsection{Аварийное завершение и освобождение процессов}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+В отдельном запуске созданы цепочка $10 \to 20 \to 30$ и узел 40. Из другого терминала выполнена команда \texttt{kill -9 479800}, завершившая узел 20. После этого \texttt{pingall} вывел \texttt{20;30}. Узел 10 сохранил возможность записывать и читать значения, а узел 40 выполнил свою команду.
+
+\begin{lstlisting}[style=terminal,caption={Работа системы после аварийного завершения узла 20}]
+> create 10 -1
+Ok: 479795
+> create 20 10
+Ok: 479800
+> create 30 20
+Ok: 479803
+> create 40 -1
+Ok: 479806
+> pingall
+Ok: 20;30
+> exec 10 apple 5
+> Ok:10
+exec 10 apple
+> Ok:10: 5
+exec 40 apple 8
+> Ok:40
+exec 30 apple
+Error:30: Node is unavailable
+> create 50 20
+Error: Parent is unavailable
+> exit
+\end{lstlisting}
+\end{minipage}
+
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+Узел 30 недоступен из-за разрыва маршрута. При попытке добавить потомка к узлу 20 выводится \texttt{Error: Parent is unavailable}. После \texttt{exit} контроллер завершил и собрал также оставшийся процесс узла 30. После завершения программы я проверил, что в \texttt{/proc} больше нет записей с PID этих процессов. Команда \texttt{ps} вывела только заголовок таблицы:
+
+\begin{lstlisting}[style=terminal,caption={Проверка отсутствия оставшихся вычислительных процессов}]
+$ ps -C worker -o pid,ppid,stat,cmd
+    PID    PPID STAT CMD
+\end{lstlisting}
+\end{minipage}
+
+\Needspace{0.75\textheight}
+\subsection{Проверка памяти через Valgrind}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{1.25cm}
+Проверка выполнена с параметром \texttt{--trace-children=yes}, чтобы наблюдать и контроллер, и программы, запущенные через \texttt{execl()}. Для каждого PID сохранялся отдельный лог. В тесте создавались четыре узла, выполнялись операции словаря и удалялся промежуточный узел 20. После удаления узел 30 вернул значение 77.
+
+\begin{lstlisting}[style=terminal,caption={Команда проверки всех процессов}]
+$ valgrind --trace-children=yes --leak-check=full \
+  --show-leak-kinds=all \
+  --log-file=valgrind-%p.log \
+  ./controller
+\end{lstlisting}
+\end{minipage}
+
+Результаты получены из пяти фактических логов:
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{r l r r}
+\toprule
+\textbf{PID} & \textbf{Процесс} & \textbf{Байт при выходе} & \textbf{Ошибок} \\
+\midrule
+481030 & \texttt{./controller} & 0 & 0 \\
+481058 & \texttt{./worker 10} & 0 & 0 \\
+481104 & \texttt{./worker 20} & 0 & 0 \\
+481131 & \texttt{./worker 30} & 0 & 0 \\
+481140 & \texttt{./worker 40} & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Результаты проверки памяти всех процессов}
+\end{table}
+
+Во всех логах указаны \texttt{in use at exit: 0 bytes in 0 blocks} и \texttt{ERROR SUMMARY: 0 errors}. Это результат обычного завершения проверочного сценария. После него ни один из пяти PID не остался в системе.
+
+\clearpage
+\phantomsection
+\subsection*{Скриншоты результатов}
+\addcontentsline{toc}{subsection}{Скриншоты результатов}
+\reportscreenshot{run.png}{Создание двух списков и работа независимых словарей}
+\reportscreenshot{remove.png}{Удаление промежуточного узла с сохранением словаря потомка}
+\reportscreenshot{error.png}{Обработка некорректных команд и идентификаторов}
+\reportscreenshot{async_full.png}{Создание узлов 10 и 20 и проверка их доступности через pingall}
+\reportscreenshot{kill.png}{Проверка pingall после аварийного завершения промежуточного узла}
+\reportscreenshot{valgrind.png}{Проверка памяти контроллера и вычислительных узлов}
+\reportscreenshot{strace.png}{Системные вызовы при обмене сообщениями через ZeroMQ}
+
+\clearpage
+\section{Выводы}
+До этой работы я представлял обмен между процессами как последовательность «отправил --- дождался --- продолжил». Здесь я увидел, что ожидание ответа можно отделить от приёма новых команд. Сам словарь оказался простой частью: гораздо важнее было разобраться, через кого проходит запрос. Проверка с остановкой узла показала мне, как сильно связи между процессами влияют на работу всей сети: родитель ещё отвечает на свои команды, а путь к потомкам уже потерян.
+
+\end{document}
