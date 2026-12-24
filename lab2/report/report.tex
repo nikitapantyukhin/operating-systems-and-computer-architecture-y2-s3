@@ -36,7 +36,6 @@
 \newcommand{\studentName}{Пантюхин Никита Олегович}
 \newcommand{\studentGroup}{М8О-201БВ-25}
 \newcommand{\checkerName}{Миронов Евгений Сергеевич}
-\newcommand{\repoUrl}{https://github.com/nikitapantyukhin/operating-systems-and-computer-architecture-y2-s3/tree/main/lab2}
 
 \definecolor{codebg}{RGB}{247,247,247}
 \definecolor{codeframe}{RGB}{205,205,205}
@@ -47,6 +46,8 @@
 \renewcommand{\lstlistingname}{Листинг}
 \DeclareCaptionLabelSeparator{reportdash}{~---~}
 \captionsetup[lstlisting]{labelsep=reportdash}
+\captionsetup[table]{name=Таблица,labelsep=reportdash}
+\captionsetup[figure]{name=Рисунок,labelsep=reportdash}
 
 \titleformat{\section}
   {\color{headingone}\bfseries\fontsize{14}{17}\selectfont}
@@ -141,9 +142,9 @@
 
 \section{Краткое описание архитектуры решения}
 
-Лабораторная работа состоит из двух отдельных программ: \texttt{parent} и \texttt{child}. Программа \texttt{parent} запрашивает имя выходного файла, создаёт один неименованный канал и вызывает \texttt{fork()}. В дочерней ветке закрывается write-end канала, а read-end перенаправляется в \texttt{STDIN\_FILENO} с помощью \texttt{dup2()}. После этого выполняется \texttt{execl("./child", ...)}, который заменяет программу дочернего процесса программой \texttt{child}.
+Лабораторная работа состоит из двух отдельных программ: \texttt{parent} и \texttt{child}. Программа \texttt{parent} запрашивает имя выходного файла, создаёт один неименованный канал и вызывает \texttt{fork()}. В дочернем процессе закрывается конец канала для записи, а конец для чтения перенаправляется в \texttt{STDIN\_FILENO} с помощью \texttt{dup2()}. После этого выполняется \texttt{execl("./child", ...)}, который заменяет программу дочернего процесса программой \texttt{child}.
 
-Родительский процесс закрывает read-end канала, читает строки чисел с клавиатуры и передаёт их через write-end. Программа \texttt{child} получает эти строки через обычный \texttt{stdin}, проверяет целые числа, вычисляет сумму каждой строки и записывает результат в выбранный файл. После EOF родитель закрывает канал и ожидает завершения дочернего процесса через \texttt{waitpid()}.
+Родительский процесс закрывает конец канала для чтения и записывает в канал строки чисел, введённые с клавиатуры. Программа \texttt{child} получает эти строки через обычный \texttt{stdin}, проверяет целые числа, вычисляет сумму каждой строки и записывает результат в выбранный файл. После EOF родитель закрывает канал и ожидает завершения дочернего процесса через \texttt{waitpid()}.
 
 Программы запускаются из каталога \texttt{build/}, поэтому файлы \texttt{parent} и \texttt{child} находятся рядом. Сигнал \texttt{SIGPIPE} игнорируется простым вызовом \texttt{signal()}, чтобы при преждевременном завершении \texttt{child} родитель мог получить и обработать ошибку записи в канал.
 
@@ -165,15 +166,16 @@
 \node[block,below=of pipe] (child) {child};
 \node[block,below=of child] (file) {выходной файл};
 \draw[arrow] (terminal) -- node[label,right]{имя файла и строки чисел} (parent);
-\draw[arrow] (parent) -- node[label,right]{write-end} (pipe);
-\draw[arrow] (pipe) -- node[label,right]{read-end $\rightarrow$ dup2 $\rightarrow$ stdin} (child);
+\draw[arrow] (parent) -- node[label,right]{запись} (pipe);
+\draw[arrow] (pipe) -- node[label,right]{чтение $\rightarrow$ dup2 $\rightarrow$ stdin} (child);
 \draw[arrow] (child) -- node[label,right]{суммы строк} (file);
 \end{tikzpicture}
-\caption*{Рисунок~--- Схема взаимодействия компонентов программы}
+\caption{Схема взаимодействия компонентов программы}
 \end{figure}
 
 Канал создаётся до \texttt{fork()}, поэтому оба процесса получают его файловые дескрипторы. Каждый процесс закрывает неиспользуемый конец канала. Благодаря \texttt{dup2()} программа \texttt{child} может читать данные через стандартный ввод и не зависит от деталей передачи данных в \texttt{parent}.
 
+\clearpage
 \section{Листинг ключевых фрагментов кода}
 
 Сначала родитель создаёт канал и дочерний процесс. При ошибках системных вызовов программа выводит сообщение и завершает работу.
@@ -196,7 +198,7 @@ if (pid == -1) {
 }
 \end{lstlisting}
 
-В дочерней ветке write-end закрывается, read-end становится стандартным вводом, после чего запускается отдельная программа \texttt{child}.
+Дочерний процесс закрывает конец канала для записи и перенаправляет стандартный ввод на конец для чтения. Затем запускается программа \texttt{child}.
 
 \begin{lstlisting}[style=cstyle,caption={Перенаправление stdin и запуск программы child},label={lst:dup2-exec}]
 if (pid == 0) {
@@ -258,6 +260,7 @@ while (getline(&line, &line_size, stdin) != -1) {
 }
 \end{lstlisting}
 
+\Needspace{0.32\textheight}
 После закрытия канала родитель ожидает дочерний процесс и проверяет его статус. Это не позволяет завершившемуся дочернему процессу остаться в состоянии zombie.
 
 \begin{lstlisting}[style=cstyle,caption={Ожидание и проверка завершения child},label={lst:waitpid}]
@@ -270,9 +273,6 @@ if (check_child_status(status) == -1) {
     parent_error = 1;
 }
 \end{lstlisting}
-
-Полный исходный код доступен в
-\href{\repoUrl}{GitHub-репозитории лабораторной работы № 2}.
 
 \clearpage
 \section{Результаты работы}
@@ -287,18 +287,19 @@ if (check_child_status(status) == -1) {
 \normalfont\textbf{Введённая строка} & \normalfont\textbf{Результат} \\
 \midrule
 2 5 6 7 10 3 & 33 \\
+43 8598 98 9485 9459 89485 94898 5948 98984 & 316998 \\
 3 9 93939 930 3434 & 98315 \\
 1 22 3 & 26 \\
 453 34 35 78 & 600 \\
 34 7 6 9 53 & 109 \\
 \bottomrule
 \end{tabular}
-\caption*{Таблица~--- Результаты вычисления сумм}
+\caption{Результаты вычисления сумм}
 \end{table}
 
-После завершения ввода через EOF родитель закрыл write-end канала, дочерний процесс закончил чтение и корректно завершился. Содержимое выходного файла совпало с рассчитанными суммами.
+После завершения ввода через EOF родитель закрыл конец канала для записи, дочерний процесс закончил чтение и корректно завершился. Содержимое выходного файла совпало с рассчитанными суммами.
 
-\subsection{Консольный вывод или логи}
+\subsection{Консольный вывод и трассировка}
 
 В консоли выводятся PID родительского и дочернего процессов. Это позволяет увидеть, что \texttt{parent} и \texttt{child} работают как два разных процесса.
 
@@ -331,43 +332,44 @@ $ cat result_file.txt
 \end{lstlisting}
 \end{minipage}
 
-Для проверки системных вызовов программа запускалась из каталога \texttt{build/} под управлением \texttt{strace}. В отчёт включён только фрагмент, относящийся к взаимодействию процессов.
+Для проверки системных вызовов программа запускалась из каталога \texttt{build/} под управлением \texttt{strace}. В этом запуске перед переводом строки ввели четыре пробела, поэтому \texttt{write()} передал 17 байт.
 
 \begin{lstlisting}[style=terminal,caption={Ключевые системные вызовы из трассировки strace},label={lst:strace}]
-322069 execve("./parent", ["./parent"], ...) = 0
-322069 pipe2([3, 4], 0) = 0
-322069 clone(..., SIGCHLD, ...) = 322296
-322069 close(3) = 0
-322296 close(4) = 0
-322296 dup2(3, 0) = 0
-322296 close(3) = 0
-322296 execve("./child", ["child", "result_file.txt"], ...) = 0
-322069 write(4, "2 5 6 7 10 3\n", 17) = 17
-322296 write(3, "33\n", 3) = 3
-322069 close(4) = 0
-322069 wait4(322296, ..., 0, NULL) = 322296
+612820 execve("./parent", ["./parent"], ...) = 0
+612820 pipe2([3, 4], 0) = 0
+612820 clone(..., SIGCHLD, ...) = 612821
+612820 close(3) = 0
+612821 close(4) = 0
+612821 dup2(3, 0) = 0
+612821 close(3) = 0
+612821 execve("./child", ["child", "result_file.txt"], ...) = 0
+612820 write(4, "2 5 6 7 10 3    \n", 17) = 17
+612821 write(3, "33\n", 3) = 3
+612820 close(4) = 0
+612820 wait4(612821, ..., 0, NULL) = 612821
 \end{lstlisting}
 
 Трассировка показывает создание канала и второго процесса, перенаправление файлового дескриптора, запуск программы \texttt{child}, передачу строки через канал и ожидание завершения. В Linux библиотечным вызовам \texttt{pipe()}, \texttt{fork()}, \texttt{execl()} и \texttt{waitpid()} в данном запуске соответствуют системные вызовы \texttt{pipe2()}, \texttt{clone()}, \texttt{execve()} и \texttt{wait4()}.
 
+\clearpage
 \subsection{Скриншоты результатов}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,keepaspectratio]{images/success_run.png}
-\caption*{Рисунок~--- Успешный запуск родительского и дочернего процессов}
+\includegraphics[width=\linewidth,keepaspectratio]{screenshots/success_run.png}
+\caption{Успешный запуск родительского и дочернего процессов}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,keepaspectratio]{images/result_file.png}
-\caption*{Рисунок~--- Результаты вычисления сумм}
+\includegraphics[width=\linewidth,keepaspectratio]{screenshots/result_file.png}
+\caption{Результаты вычисления сумм}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{images/strace.png}
-\caption*{Рисунок~--- Системные вызовы при взаимодействии процессов}
+\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/strace_clean.png}
+\caption{Фрагмент трассировки обмена через канал}
 \end{figure}
 
 \clearpage
