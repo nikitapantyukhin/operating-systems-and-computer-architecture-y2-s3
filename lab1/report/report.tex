@@ -1,0 +1,510 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Tinos}
+\setsansfont{Arimo}
+\setmonofont{DejaVu Sans Mono}
+\usepackage[russian]{babel}
+\usepackage{geometry}
+\geometry{left=38mm,right=25mm,top=38mm,bottom=25mm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\setlength{\emergencystretch}{3em}
+\clubpenalty=10000
+\widowpenalty=10000
+
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\newcommand{\studentName}{Пантюхин Никита Олегович}
+\newcommand{\studentGroup}{М8О-201БВ-25}
+\newcommand{\checkerName}{Миронов Евгений Сергеевич}
+\newcommand{\repoUrl}{https://github.com/nikitapantyukhin/operating-systems-and-computer-architecture-y2-s3/tree/main/lab1}
+
+\definecolor{codebg}{RGB}{247,247,247}
+\definecolor{codeframe}{RGB}{205,205,205}
+\definecolor{codecomment}{RGB}{70,110,70}
+\definecolor{codekeyword}{RGB}{30,70,150}
+\definecolor{headingone}{HTML}{1F3864}
+\definecolor{headingtwo}{HTML}{2E5FA3}
+\renewcommand{\lstlistingname}{Листинг}
+\DeclareCaptionLabelSeparator{reportdash}{~---~}
+\captionsetup[lstlisting]{labelsep=reportdash}
+\captionsetup[table]{labelsep=reportdash}
+\captionsetup[figure]{name=Рисунок,labelsep=reportdash}
+
+\titleformat{\section}
+  {\color{headingone}\bfseries\fontsize{14}{17}\selectfont}
+  {\thesection.}{0.5em}{}
+\titleformat{\subsection}
+  {\color{headingtwo}\bfseries\fontsize{13}{16}\selectfont}
+  {\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{18pt}{9pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+\lstdefinestyle{cstyle}{
+  language=C,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  tabsize=4,
+  columns=fullflexible,
+  keepspaces=true,
+  captionpos=b,
+  aboveskip=0.7em,
+  belowskip=0.9em
+}
+
+\lstdefinestyle{terminal}{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  captionpos=b,
+  aboveskip=0.7em,
+  belowskip=0.9em
+}
+
+% Имена вызовов и параметры печатаются без изменения символов подчёркивания.
+\newcommand{\sys}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Поля листингов учитывают толщину рамки, чтобы она не выходила за полосу набора.
+\lstset{xleftmargin=\fboxsep,xrightmargin=\fboxsep}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+{\fontsize{10}{12}\selectfont\bfseries
+МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ\\
+РОССИЙСКОЙ ФЕДЕРАЦИИ}\\[0.2cm]
+{\fontsize{10}{12}\selectfont
+Федеральное государственное автономное образовательное учреждение высшего образования\\
+\textbf{«Московский авиационный институт\\
+(национальный исследовательский университет)»}}
+
+\vspace{2.2cm}
+{\fontsize{16}{19}\selectfont\bfseries ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ}\\[0.15cm]
+{\fontsize{16}{19}\selectfont\bfseries № 1}
+
+\vspace{0.9cm}
+\textbf{Дисциплина:}\\[0.15cm]
+Операционные системы и архитектура компьютера
+
+\vspace{0.7cm}
+\textbf{Тема:}\\[0.15cm]
+Диагностика работы программного обеспечения.\\
+Профилирование системных вызовов
+
+\vspace{2.0cm}
+\begin{flushright}
+\textbf{Выполнил:}\\[0.15cm]
+студент группы \studentGroup\\[0.1cm]
+\studentName\\[0.6cm]
+\textbf{Проверил:}\\[0.15cm]
+Преподаватель\\[0.1cm]
+\checkerName
+\end{flushright}
+
+\vfill
+Москва, 2026 г.
+\end{center}
+\end{titlepage}
+
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+\section{Цель работы}
+
+Приобретение практических навыков диагностики работы программного обеспечения.
+
+\section{Задание и методика исследования}
+
+Необходимо выбрать стороннее программное обеспечение, составить профиль его системных вызовов, распределить вызовы по функциональным группам и указать, для выполнения каких операций они применяются. По завершении курса требуется сводная аналитика ключевых системных вызовов из последующих лабораторных работ.
+
+Исследование выполнено в Linux (WSL) с помощью утилиты \sys{strace}. Она регистрирует обращения программы к ядру, аргументы вызовов и возвращаемые значения. Опция \sys{-o} сохраняет журнал в файл, а \sys{-f} включает трассировку дочерних процессов и потоков.
+
+\section{Исследование утилиты cp}
+
+Для исследования выбрана стандартная утилита Linux \sys{cp}, предназначенная для копирования файлов. Исходный текстовый файл содержит строку \sys{Hello, world!} и символ конца строки, то есть 14 байт.
+
+\begin{lstlisting}[style=terminal,caption={Команды для получения профиля системных вызовов},label={lst:cp-command}]
+$ echo "Hello, world!" > source.txt
+$ strace -o trace.txt cp source.txt copy.txt
+\end{lstlisting}
+
+Трассировка зарегистрировала 186 системных вызовов, включая 27 различных имён. Код завершения процесса равен 0. Найденные вызовы распределены по четырём функциональным группам.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}Y r@{}}
+\toprule
+\textbf{Группа системных вызовов} & \textbf{Количество} \\
+\midrule
+Работа с файлами и файловой системой & 125 \\
+Управление памятью & 50 \\
+Управление процессом и синхронизация & 8 \\
+Получение системной информации & 3 \\
+\midrule
+Всего & 186 \\
+\bottomrule
+\end{tabularx}
+\caption{Профиль вызовов утилиты cp}
+\label{tab:cp-profile}
+\end{table}
+
+\Needspace{0.65\textheight}
+\subsection{Работа с файлами}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{0.27\linewidth} c Y@{}}
+\toprule
+\textbf{Системный вызов} & \textbf{Кол-во} & \textbf{Назначение} \\
+\midrule
+\sys{openat} & 39 & Открытие и создание файлов. \\
+\sys{close} & 28 & Закрытие файловых дескрипторов. \\
+\sys{fstat} & 25 & Получение характеристик открытого файла. \\
+\sys{read} & 21 & Чтение данных, в том числе служебных файлов. \\
+\sys{pread64} & 2 & Чтение с указанного смещения. \\
+\sys{access} & 2 & Проверка существования/доступности файла. \\
+\sys{statfs} & 2 & Получение характеристик файловой системы. \\
+\sys{copy_file_range} & 2 & Копирование данных между файлами. \\
+\sys{newfstatat} & 1 & Получение сведений о файле по пути. \\
+\sys{ioctl} & 1 & Попытка клонирования содержимого файла. \\
+\sys{fadvise64} & 1 & Подсказка о последовательном доступе. \\
+\sys{lseek} & 1 & Запрос текущей позиции файлового дескриптора. \\
+\bottomrule
+\end{tabularx}
+\caption{Системные вызовы для работы с файлами}
+\label{tab:cp-files}
+\end{table}
+
+Ключевой этап начинается с проверки и открытия \sys{source.txt}. Затем создаётся \sys{copy.txt}. Попытка клонирования через \sys{ioctl} завершается \sys{EOPNOTSUPP}, поэтому \sys{cp} продолжает копирование другим способом.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=terminal,caption={Непосредственное копирование файла},label={lst:cp-copy}]
+openat(AT_FDCWD, "source.txt", O_RDONLY) = 3
+fstat(3, {st_mode=S_IFREG|0644, st_size=14, ...}) = 0
+openat(AT_FDCWD, "copy.txt", O_WRONLY|O_CREAT|O_EXCL, 0644) = 4
+ioctl(4, BTRFS_IOC_CLONE or FICLONE, 3) = -1 EOPNOTSUPP
+copy_file_range(3, NULL, 4, NULL, 9223372035781033984, 0) = 14
+copy_file_range(3, NULL, 4, NULL, 9223372035781033984, 0) = 0
+close(4) = 0
+close(3) = 0
+exit_group(0) = ?
+\end{lstlisting}
+\end{minipage}
+
+{\setlength{\emergencystretch}{6em}
+В этом запуске данные передаются средствами ядра через \sys{copy_file_range}, а не через пару \sys{read/write} в пользовательском буфере. Первый вызов переносит 14 байт, второй возвращает 0, что соответствует достижению конца исходного файла.\par}
+
+\Needspace{0.40\textheight}
+\subsection{Управление памятью, процессом и системная информация}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{0.27\linewidth} c Y@{}}
+\toprule
+\textbf{Системный вызов} & \textbf{Кол-во} & \textbf{Назначение} \\
+\midrule
+\sys{mmap} & 39 & Отображение файлов и создание областей виртуальной памяти. \\
+\sys{mprotect} & 7 & Изменение прав доступа к страницам памяти. \\
+\sys{brk} & 3 & Получение и изменение границы области кучи. \\
+\sys{munmap} & 1 & Удаление отображения виртуальной памяти. \\
+\bottomrule
+\end{tabularx}
+\caption{Управление памятью}
+\label{tab:cp-memory}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{0.27\linewidth} c Y@{}}
+\toprule
+\textbf{Системный вызов} & \textbf{Кол-во} & \textbf{Назначение} \\
+\midrule
+\sys{execve} & 1 & Загрузка и запуск исполняемого файла \sys{cp}. \\
+\sys{arch_prctl} & 1 & Настройка архитектурно-зависимых параметров потока. \\
+\sys{set_tid_address} & 1 & Регистрация адреса для обработки завершения потока. \\
+\sys{set_robust_list} & 1 & Регистрация списка устойчивых блокировок. \\
+\sys{rseq} & 1 & Регистрация перезапускаемых последовательностей. \\
+\sys{prlimit64} & 1 & Получение ограничения размера стека. \\
+\sys{futex} & 1 & Примитив синхронизации. \\
+\sys{exit_group} & 1 & Завершение процесса. \\
+\bottomrule
+\end{tabularx}
+\caption{Управление процессом и синхронизация}
+\label{tab:cp-process}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{0.27\linewidth} c Y@{}}
+\toprule
+\textbf{Системный вызов} & \textbf{Кол-во} & \textbf{Назначение} \\
+\midrule
+\sys{getrandom} & 1 & Получение случайных данных от ядра. \\
+\sys{geteuid} & 1 & Получение эффективного идентификатора пользователя. \\
+\sys{uname} & 1 & Получение информации об операционной системе. \\
+\bottomrule
+\end{tabularx}
+\caption{Получение системной информации}
+\label{tab:cp-info}
+\end{table}
+
+Большая часть обращений к памяти и файлам связана с подготовкой среды выполнения: загрузкой \sys{libc}, других библиотек и параметров локали. В журнале также обнаружено 19 возвратов \sys{-1} (например, при поиске отсутствующих файлов локали и попытке клонирования). Это не означает аварийное завершение \sys{cp}: программа успешно обработала эти ситуации и завершилась с кодом 0.
+
+\Needspace{0.45\textheight}
+\section{Анализ системных вызовов лабораторных работ}
+
+\subsection{ЛР № 2. Управление процессами и обмен через каналы}
+
+В работе реализованы программы \sys{parent} и \sys{child}. Родитель передаёт строки чисел через неименованный канал, дочерний процесс вычисляет сумму и записывает результат в выходной файл. Ниже приведён фрагмент трассировки из отчёта ЛР №~2 (стр.~9).
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=terminal,caption={Создание канала и дочернего процесса},label={lst:lab2}]
+612820 execve("./parent", ["./parent"], ...) = 0
+612820 pipe2([3, 4], 0) = 0
+612820 clone(..., SIGCHLD, ...) = 612821
+612821 dup2(3, 0) = 0
+612821 execve("./child", ["child", "result_file.txt"], ...) = 0
+612820 close(4) = 0
+612820 wait4(612821, ..., 0, NULL) = 612821
+\end{lstlisting}
+\end{minipage}
+
+Библиотечным функциям \sys{pipe()}, \sys{fork()}, \sys{execl()} и \sys{waitpid()} в данном запуске соответствуют \sys{pipe2}, \sys{clone}, \sys{execve} и \sys{wait4}. Вызов \sys{dup2} связывает конец канала для чтения со стандартным вводом ребёнка. Передача данных реализуется через \sys{read/write}, а закрытие пишущего конца позволяет ребёнку получить EOF.
+
+\Needspace{0.4\textheight}
+\subsection{ЛР № 3. Многопоточная битоническая сортировка}
+
+В этом запуске четыре потока сортировали массив из 1024 случайных чисел. В трассировке зафиксировано 302 вызова 25 различных типов, в том числе 224 вызова \sys{futex}. Главный поток создаёт три рабочих потока; все четыре выполняют сортировку и синхронизируются через барьер.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=terminal,caption={Создание, синхронизация и результат работы потоков},label={lst:lab3}]
+execve("./build/lab3", ["./build/lab3", "-t", "4",
+       "-n", "1024", "-d", "random"], ...) = 0
+mmap(NULL, 8392704, PROT_NONE,
+     MAP_PRIVATE|MAP_ANONYMOUS|MAP_STACK, -1, 0) = ...
+clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|...|CLONE_THREAD,
+        ...}, 88) = 2730283
+futex(..., FUTEX_WAIT_PRIVATE, 0, NULL <unfinished ...>
+futex(..., FUTEX_WAKE_PRIVATE, 2147483647 <unfinished ...>
+write(1, "Used threads: 4\n", 16) = 16
+write(1, "Sorted: yes\n", 12) = 12
+\end{lstlisting}
+\end{minipage}
+
+\sys{pthread_create} реализуется с участием \sys{clone3}; \sys{mmap} используется для стеков. При ожидании и пробуждении на барьере наблюдаются \sys{FUTEX_WAIT_PRIVATE} и \sys{FUTEX_WAKE_PRIVATE}. Вызов \sys{futex} также обеспечивает ожидание завершения потока при \sys{pthread_join}. Программа успешно завершила сортировку.
+
+\Needspace{0.5\textheight}
+\subsection{ЛР № 4. Межпроцессный обмен через mmap}
+
+Вместо канала используется файл \sys{shared.dat} размером 4176 байт, отображённый в виртуальную память обоих процессов с флагом \sys{MAP_SHARED}. Синхронизация выполняется двумя семафорами \sys{empty} и \sys{ready}.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=terminal,caption={Отображение общего файла и синхронизация},label={lst:lab4}]
+1462813 openat(AT_FDCWD, "shared.dat",
+               O_RDWR|O_CREAT|O_TRUNC, 0600) = 3
+1462813 ftruncate(3, 4176) = 0
+1462813 mmap(NULL, 4176, PROT_READ|PROT_WRITE, MAP_SHARED, 3, 0)
+        = 0x7dc5a3301000
+1462970 mmap(NULL, 4176, PROT_READ|PROT_WRITE, MAP_SHARED, 3, 0)
+        = 0x7a75fc761000
+1462970 futex(0x7a75fc761020, FUTEX_WAIT_BITSET|FUTEX_CLOCK_REALTIME,
+              0, NULL, FUTEX_BITSET_MATCH_ANY <unfinished ...>
+1462813 futex(0x7dc5a3301020, FUTEX_WAKE, 1) = 1
+1462970 write(3, "60\n15\n20\n", 9) = 9
+1462813 unlink("shared.dat") = 0
+\end{lstlisting}
+\end{minipage}
+
+Адреса отображений различаются, но оба процесса используют одну и ту же область файлового отображения. Вызовы \sys{futex} с общими операциями WAIT и WAKE подтверждают работу межпроцессных семафоров при блокировке. При завершении \sys{munmap} удаляет отображения, \sys{wait4} ожидает ребёнка, \sys{unlink} удаляет служебный файл.
+
+\Needspace{0.45\textheight}
+\subsection{ЛР № 5. Динамические библиотеки}
+
+В первой программе библиотека \sys{lib1.so} подключается на этапе линковки и отображается до выполнения \sys{main()}. Во второй программе \sys{lib1.so} и \sys{lib2.so} загружаются и переключаются во время выполнения. Использованы фрагменты и статистика трассировки из отчёта ЛР №~5 (стр.~10–12).
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=terminal,caption={Загрузка и выгрузка динамических библиотек},label={lst:lab5}]
+mmap(NULL, 16408, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3, 0)
+        = 0x793eb2b30000
+munmap(0x7e6d433e6000, 16408) = 0
+munmap(0x7e6d432f1000, 950296) = 0
+openat(AT_FDCWD, "./build/lib2.so", O_RDONLY|O_CLOEXEC) = 3
+\end{lstlisting}
+\end{minipage}
+
+\sys{openat} открывает библиотеку, \sys{mmap} отображает её сегменты, \sys{mprotect} меняет права доступа, \sys{close} закрывает дескриптор, \sys{munmap} удаляет отображение. \sys{dlopen}, \sys{dlsym} и \sys{dlclose} не являются системными вызовами. В первой трассировке зарегистрирован 61 системный вызов, во второй~--- 129. На количество вызовов повлияли переключение библиотек и число введённых команд.
+
+\clearpage
+\subsection{ЛР № 6–8. Распределённая система обработки запросов}
+
+Для обмена сообщениями используется ZeroMQ. Управляющая программа \sys{controller} создаёт процессы \sys{worker}, каждому из которых соответствует идентификатор узла.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  block/.style={draw=headingtwo,rounded corners,fill=headingtwo!8,
+    minimum width=3.0cm,minimum height=0.7cm,align=center},
+  connection/.style={draw=headingtwo,thick}
+]
+\node[block] (controller) at (0,0) {controller};
+\node[block] (worker10) at (-2.7,-1.1) {worker 10};
+\node[block] (worker5) at (2.7,-1.1) {worker 5};
+\node[block] (worker20) at (-2.7,-2.1) {worker 20};
+\node[block] (worker30) at (-2.7,-3.1) {worker 30};
+\draw[connection] (controller.south) -- (worker10.north);
+\draw[connection] (controller.south) -- (worker5.north);
+\draw[connection] (worker10.south) -- (worker20.north);
+\draw[connection] (worker20.south) -- (worker30.north);
+\end{tikzpicture}
+\caption{Топология вычислительных узлов в исследуемом запуске}
+\label{fig:topology}
+\end{figure}
+
+Узел, присоединённый к управляющему, создаётся с \sys{parent = -1}. Вычислительный узел может иметь не более одного дочернего, поэтому образуются отдельные линейные списки. Передача запроса к удалённому узлу выполняется через предыдущие узлы его списка.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=terminal,caption={Создание узла и установление межпроцессного соединения},label={lst:lab6-8-create}]
+419575 clone(..., SIGCHLD, ...) = 419814
+419814 execve("./worker", ["worker", "10"], ... <unfinished ...>
+419814 socket(AF_UNIX, SOCK_STREAM|SOCK_CLOEXEC, 0) = 9
+419814 bind(9, {sa_family=AF_UNIX,
+               sun_path=@"lab6-8-1-419814"}, 18) = 0
+419814 listen(9, 100) = 0
+419820 connect(12, {sa_family=AF_UNIX,
+                    sun_path=@"lab6-8-1-419895"}, 18 <unfinished ...>
+\end{lstlisting}
+\end{minipage}
+
+\sys{clone} и \sys{execve} подтверждают запуск отдельных процессов. \sys{socket}, \sys{bind}, \sys{listen}, \sys{connect} и \sys{accept4} показывают организацию соединений через сокеты семейства \sys{AF_UNIX}. Флаг \sys{CLONE_THREAD} у \sys{clone3} соответствует служебным потокам, а не дополнительным вычислительным узлам.
+
+Асинхронность предусмотрена через отправку запросов с номерами, хранение ожидающих ответов в \sys{Pending} и обработку событий через \sys{zmq_poll}. В системной трассировке наблюдаются \sys{poll}, \sys{epoll_wait}, \sys{epoll_ctl} и \sys{eventfd2}, а передача сообщений выполняется посредством \sys{sendto/recvfrom}.
+
+\clearpage
+\subsection*{Результаты диагностики ЛР № 6–8}
+
+В трассировке зафиксировано 18\,603 системных вызова 53 типов. В ней зарегистрированы 4 вычислительных процесса с идентификаторами 10, 20, 30 и 5 (отдельно от управляющего процесса).
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}Y Y@{}}
+\toprule
+\textbf{Команда} & \textbf{Наблюдаемый результат} \\
+\midrule
+\sys{create 10 -1;} \sys{create 20 10;} \sys{create 30 20;} \sys{create 5 -1} & Созданы четыре узла (PID 419814, 419895, 419975, 420013). \\
+\sys{exec 10 apple 100;} \sys{exec 20 apple 50;} \sys{exec 30 apple 77} & \sys{Ok:10;} \sys{Ok:20;} \sys{Ok:30.} \\
+\sys{exec 10 apple;} \sys{exec 20 apple;} \sys{exec 30 apple} & \sys{Ok:10: 100;} \sys{Ok:20: 50;} \sys{Ok:30: 77.} \\
+\sys{pingall} & \sys{Ok: -1} (все узлы доступны). \\
+\sys{remove 20;} \sys{exec 30 apple;} \sys{pingall} & \sys{Ok;} \sys{Ok:30: 77;} \sys{Ok: -1.} Узел 30 остаётся доступным. \\
+\sys{create 10 -1;} \sys{create 40 999} & \sys{Error: Already exists;} \sys{Error: Parent not found.} \\
+\bottomrule
+\end{tabularx}
+\caption{Результаты выполнения команд}
+\label{tab:lab6-8-commands}
+\end{table}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=terminal,caption={Передача ответа и обнаружение завершённого узла},label={lst:lab6-8-reply}]
+419897 sendto(10, "\0\t13 Ok: 50", 11, 0, NULL, 0 <unfinished ...>
+419820 <... recvfrom resumed>"\0\t13 Ok: 50", 8192, 0, NULL, NULL) = 11
+419820 sendto(10, "\0\t13 Ok: 50", 11, 0, NULL, 0 <unfinished ...>
+419575 write(1, "Ok:20: 50\n", 10) = 10
+420013 +++ killed by SIGKILL +++
+419575 wait4(420013, NULL, WNOHANG, NULL) = 420013
+419575 exit_group(0) = ?
+\end{lstlisting}
+\end{minipage}
+
+В этом журнале также зафиксировано завершение узла 5 по \sys{SIGKILL}, последующие неудачные \sys{connect} и получение PID завершённого процесса через \sys{wait4}. Управляющий процесс завершился штатно. После завершения узла 5 команда \sys{pingall} в этом запуске не выполнялась.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{0.39\linewidth} Y@{}}
+\toprule
+\textbf{Вызовы} & \textbf{Количество / назначение} \\
+\midrule
+\sys{poll}, \sys{epoll_wait}, \sys{epoll_ctl} & 8276, 497, 372: ожидание и обработка событий. \\
+\sys{sendto}, \sys{recvfrom} & 132, 168: передача и получение сообщений. \\
+\sys{clone}, \sys{clone3}, \sys{execve} & 4, 10, 5: процессы, потоки и запуск программ. \\
+\sys{socket}, \sys{connect}, \sys{wait4} & 86, 82, 82: соединения и проверка состояния процессов. \\
+\bottomrule
+\end{tabularx}
+\caption{Примеры частот системных вызовов ЛР № 6–8}
+\label{tab:lab6-8-profile}
+\end{table}
+
+\Needspace{0.45\textheight}
+\section{Сводный анализ системных вызовов}
+
+В разных лабораторных работах программы обращались к ядру для работы с файлами, процессами, потоками и памятью. Таблица содержит ключевые вызовы, непосредственно связанные с изучаемой в каждой работе технологией; она не претендует на перечисление всех служебных вызовов при запуске программ.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{0.065\linewidth} P{0.30\linewidth} Y@{}}
+\toprule
+\textbf{ЛР} & \textbf{Технология} & \textbf{Ключевые системные вызовы} \\
+\midrule
+1 & Диагностика и копирование файлов & \sys{execve}, \sys{openat}, \sys{fstat}, \sys{ioctl}, \sys{copy_file_range}, \sys{close}, \sys{mmap}, \sys{exit_group} \\
+2 & Процессы и неименованные каналы & \sys{pipe2}, \sys{clone}, \sys{dup2}, \sys{execve}, \sys{read}, \sys{write}, \sys{close}, \sys{wait4} \\
+3 & Потоки, барьер и сортировка & \sys{clone3}, \sys{mmap}, \sys{mprotect}, \sys{futex}, \sys{exit}, \sys{exit_group} \\
+4 & Межпроцессная разделяемая память & \sys{openat}, \sys{ftruncate}, \sys{mmap} (\sys{MAP_SHARED}), \sys{futex}, \sys{munmap}, \sys{wait4}, \sys{unlink} \\
+5 & Динамические библиотеки & \sys{openat}, \sys{mmap}, \sys{mprotect}, \sys{close}, \sys{munmap} \\
+6–8 & Распределённая система и очереди сообщений & \sys{clone}, \sys{execve}, \sys{socket}, \sys{bind}, \sys{listen}, \sys{accept4}, \sys{connect}, \sys{sendto}, \sys{recvfrom}, \sys{poll}, \sys{epoll_ctl}, \sys{epoll_wait}, \sys{eventfd2}, \sys{wait4} \\
+\bottomrule
+\end{tabularx}
+\caption{Системные вызовы по лабораторным работам}
+\label{tab:summary}
+\end{table}
+
+\clearpage
+\section{Выводы}
+
+В начале курса я даже не задумывался о том, сколько действий выполняет операционная система при запуске обычной программы. Поэтому было интересно увидеть, что простое копирование файла размером 14 байт сопровождается 186 системными вызовами. Когда я сравнил трассировки всех лабораторных работ, стало понятнее, как связаны между собой процессы, потоки, память и другие механизмы операционной системы. Теперь я немного иначе смотрю на программы, которые пишу.
+
+\end{document}
